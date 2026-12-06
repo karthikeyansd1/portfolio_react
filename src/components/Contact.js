@@ -1,9 +1,17 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  FaEnvelope, FaPhone, FaMapMarkerAlt, FaLinkedin, FaGithub, FaCopy, FaCheck, FaPaperPlane, FaFileDownload
+  FaEnvelope, FaPhone, FaMapMarkerAlt, FaLinkedin, FaGlobe,
+  FaCopy, FaCheck, FaPaperPlane, FaFileDownload,
 } from 'react-icons/fa';
 import emailjs from 'emailjs-com';
+
+const SUBJECT_PRESETS = [
+  'Full Stack Developer Role',
+  'Python / Django API Architecture',
+  'Vue.js 3 / Quasar Project',
+  'Technical Collaboration',
+];
 
 const Contact = () => {
   const formRef = useRef();
@@ -42,7 +50,7 @@ const Contact = () => {
       value: 'karthikeyancs10@gmail.com',
       copyValue: 'karthikeyancs10@gmail.com',
       href: 'mailto:karthikeyancs10@gmail.com',
-      color: '#3b82f6',
+      color: '#ff5722',
     },
     {
       Icon: FaPhone,
@@ -50,15 +58,15 @@ const Contact = () => {
       value: '+91 87780 76919',
       copyValue: '+918778076919',
       href: 'tel:+918778076919',
-      color: '#10b981',
+      color: '#34d399',
     },
     {
       Icon: FaMapMarkerAlt,
       label: 'Location',
-      value: 'Tiruchirappalli, Tamil Nadu, India',
-      copyValue: 'Tiruchirappalli, Tamil Nadu, India',
-      href: '#',
-      color: '#8b5cf6',
+      value: 'Trichy, Tamil Nadu',
+      copyValue: 'Trichy, Tamil Nadu',
+      href: '#contact',
+      color: '#ff8a65',
     },
     {
       Icon: FaLinkedin,
@@ -66,85 +74,62 @@ const Contact = () => {
       value: 'linkedin.com/in/karthikeyanssd',
       copyValue: 'https://www.linkedin.com/in/karthikeyanssd',
       href: 'https://www.linkedin.com/in/karthikeyanssd',
-      color: '#0ea5e9',
+      color: '#38bdf8',
     },
     {
-      Icon: FaGithub,
-      label: 'GitHub',
-      value: 'github.com/karthikeyanssd',
-      copyValue: 'https://github.com/karthikeyanssd',
-      href: 'https://github.com',
-      color: '#e2e8f0',
+      Icon: FaGlobe,
+      label: 'Portfolio',
+      value: 'portfoliosk-react.vercel.app',
+      copyValue: 'https://portfoliosk-react.vercel.app/',
+      href: 'https://portfoliosk-react.vercel.app/',
+      color: '#e4e4e7',
     },
   ];
 
   const inputClass = `
-    w-full bg-[#080b12]/90 border border-white/[0.08] rounded-xl px-4 py-3 sm:py-3.5 text-xs sm:text-sm text-slate-200 placeholder-slate-500
-    outline-none transition-all duration-300 focus:border-indigo-500 focus:bg-[#0c101c] focus:shadow-[0_0_20px_rgba(99,102,241,0.2)]
+    w-full bg-[#0b0b0e] border border-white/[0.09] rounded-xl px-4 py-3.5 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500
+    outline-none transition-all duration-300 focus:border-[#ff5722]/75 focus:bg-[#111116] focus:shadow-[0_0_24px_rgba(255,87,34,0.14)]
   `;
 
   return (
-    <section id="contact" className="relative py-24 sm:py-36 overflow-hidden bg-[#07090e]">
+    <section id="contact" className="relative py-24 sm:py-32 overflow-hidden bg-[#0d0d0f]">
       <div className="section-divider mb-0" />
 
-      {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute top-1/4 left-10 w-[500px] h-[500px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.06), transparent 70%)', filter: 'blur(90px)' }}
-        />
-        <div
-          className="absolute bottom-10 right-10 w-[450px] h-[450px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.06), transparent 70%)', filter: 'blur(90px)' }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20">
-        {/* Header */}
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 md:px-12 pt-12">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.7 }}
-          className="text-center mb-12 sm:mb-16 max-w-2xl mx-auto"
+          className="text-center mb-12 sm:mb-14 max-w-2xl mx-auto"
         >
-          <p className="mono text-xs text-indigo-400 tracking-[0.25em] uppercase mb-2 font-semibold">
-            {'// '}GET IN TOUCH
+          <p className="mono text-[11px] text-[#ff5722] tracking-[0.24em] uppercase mb-2 font-bold inline-flex items-center gap-2">
+            <span className="w-2 h-2 bg-[#ff5722] inline-block" />
+            <span>06 — CONTACT</span>
           </p>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Let's Build Something{' '}
-            <span
-              style={{
-                backgroundImage: 'linear-gradient(135deg, #60a5fa 0%, #818cf8 50%, #c084fc 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              Exceptional
-            </span>
+          <h2 className="font-poster uppercase text-4xl sm:text-5xl md:text-[3.8rem] tracking-tight text-white leading-[0.95]">
+            LET'S BUILD SOMETHING <span className="text-[#ff5722]">EXCEPTIONAL</span>
           </h2>
-          <p className="text-slate-400 text-xs sm:text-sm mt-3 font-normal">
-            Whether you are looking to hire a Full Stack Developer, need technical consultation, or want to discuss a project, my inbox is open.
+          <p className="text-zinc-400 text-xs sm:text-sm mt-3">
+            Reach out directly regarding Full Stack Developer opportunities or technical collaborations.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-8 lg:gap-12 items-start">
-          {/* ── LEFT: Contact Details & Resume ── */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.7 }}
-            className="space-y-3.5"
-          >
-            {contactInfo.map((item) => {
+        <div className="grid grid-cols-1 lg:grid-cols-[370px_1fr] gap-8 lg:gap-12 items-start">
+          <div className="space-y-3">
+            {contactInfo.map((item, idx) => {
               const Icon = item.Icon;
               const isCopied = copiedItem === item.label;
 
               return (
-                <div
+                <motion.div
                   key={item.label}
-                  className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-indigo-500/35 transition-all flex items-center justify-between group backdrop-blur-md"
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.05, duration: 0.45 }}
+                  whileHover={{ x: 4 }}
+                  className="p-4 rounded-2xl atelier-card atelier-card-hover flex items-center justify-between group"
                 >
                   <a
                     href={item.href}
@@ -153,16 +138,16 @@ const Contact = () => {
                     className="flex items-center gap-3.5 min-w-0 flex-1 cursor-pointer"
                   >
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                      style={{ background: `${item.color}15` }}
+                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border border-white/[0.08]"
+                      style={{ background: `${item.color}18` }}
                     >
-                      <Icon style={{ color: item.color, fontSize: 16 }} />
+                      <Icon style={{ color: item.color, fontSize: 15 }} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="mono text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+                      <p className="mono text-[10px] text-zinc-400 uppercase tracking-wider font-semibold">
                         {item.label}
                       </p>
-                      <p className="text-white text-xs sm:text-sm font-medium truncate group-hover:text-indigo-300 transition-colors">
+                      <p className="text-white text-xs sm:text-sm font-medium truncate group-hover:text-[#ff784e] transition-colors">
                         {item.value}
                       </p>
                     </div>
@@ -170,11 +155,12 @@ const Contact = () => {
 
                   {item.copyValue && (
                     <button
+                      type="button"
                       onClick={() => copyToClipboard(item.copyValue, item.label)}
                       data-cursor="button"
-                      data-cursor-text="COPY"
+                      data-cursor-text={isCopied ? 'COPIED' : 'COPY'}
                       title="Copy to clipboard"
-                      className="p-2 rounded-lg text-slate-500 hover:text-white hover:bg-white/[0.06] transition-colors ml-2"
+                      className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors ml-2 cursor-pointer"
                     >
                       {isCopied ? (
                         <FaCheck size={12} className="text-emerald-400" />
@@ -183,54 +169,73 @@ const Contact = () => {
                       )}
                     </button>
                   )}
-                </div>
+                </motion.div>
               );
             })}
 
-            {/* Quick Resume Card */}
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-950/40 to-blue-950/20 border border-indigo-500/30 backdrop-blur-md">
+            <div className="p-5 rounded-2xl bg-gradient-to-br from-[#ff5722]/15 via-[#141418] to-[#0d0d0f] border border-[#ff5722]/35">
               <div className="flex items-center justify-between mb-2">
-                <span className="mono text-[10px] text-indigo-300 uppercase font-bold tracking-wider">
-                  Curriculum Vitae
+                <span className="mono text-[10px] text-[#ff784e] uppercase font-bold tracking-wider">
+                  Resume
                 </span>
-                <span className="flex items-center gap-1.5 mono text-[10px] text-emerald-400 font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Updated 2026
-                </span>
+                <span className="mono text-[10px] text-emerald-400 font-semibold">PDF</span>
               </div>
-              <p className="text-white text-xs leading-relaxed mb-4 font-normal">
-                Looking for a detailed breakdown of my tech stack, company history, and key projects?
+              <p className="text-zinc-200 text-xs leading-relaxed mb-4">
+                Download my curriculum vitae covering experience at InfiniTechX Technologies Pvt Ltd, projects, education, and technical skills.
               </p>
               <a
                 href="/resume.pdf"
                 download="Karthikeyan_S_Resume.pdf"
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-500 transition-all shadow-md shadow-indigo-600/30 cursor-pointer"
+                data-cursor="button"
+                data-cursor-text="PDF"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-xs text-white bg-[#ff5722] hover:bg-[#ff6d3d] transition-all shadow-lg cursor-pointer"
               >
                 <FaFileDownload size={12} />
                 <span>Download Resume (PDF)</span>
               </a>
             </div>
-          </motion.div>
+          </div>
 
-          {/* ── RIGHT: Direct Message Form ── */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.7 }}
-            className="p-6 sm:p-8 rounded-3xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl shadow-2xl relative"
+            className="p-6 sm:p-8 rounded-3xl atelier-card relative overflow-hidden"
           >
-            <h3 className="text-xl font-bold text-white mb-1 tracking-tight">
-              Send a Direct Message
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px]"
+              style={{ background: 'linear-gradient(90deg, #ff5722, #ff8a65, transparent)' }}
+            />
+
+            <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white mb-1 tracking-tight">
+              Send a Direct Inquiry
             </h3>
-            <p className="text-slate-400 text-xs sm:text-sm mb-6 font-normal">
-              Fill in your details below and I will reply within 24 hours.
+            <p className="text-zinc-400 text-xs sm:text-sm mb-5">
+              Select a topic or enter your message below.
             </p>
+
+            <div className="flex flex-wrap gap-1.5 mb-5">
+              {SUBJECT_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setFormData((f) => ({ ...f, subject: preset }))}
+                  className={`mono text-[10px] px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
+                    formData.subject === preset
+                      ? 'bg-[#ff5722] text-white border-[#ff5722] font-bold'
+                      : 'bg-white/[0.03] text-zinc-300 border-white/[0.08] hover:border-[#ff5722]/45'
+                  }`}
+                >
+                  + {preset}
+                </button>
+              ))}
+            </div>
 
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block mono text-[11px] text-slate-400 mb-1.5 font-medium">
+                  <label className="block mono text-[11px] text-zinc-400 mb-1.5 font-medium">
                     Your Name *
                   </label>
                   <input
@@ -239,13 +244,13 @@ const Contact = () => {
                     required
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="e.g. Alex Morgan"
+                    placeholder="Your name"
                     className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className="block mono text-[11px] text-slate-400 mb-1.5 font-medium">
+                  <label className="block mono text-[11px] text-zinc-400 mb-1.5 font-medium">
                     Your Email *
                   </label>
                   <input
@@ -254,14 +259,14 @@ const Contact = () => {
                     required
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="alex@company.com"
+                    placeholder="you@domain.com"
                     className={inputClass}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mono text-[11px] text-slate-400 mb-1.5 font-medium">
+                <label className="block mono text-[11px] text-zinc-400 mb-1.5 font-medium">
                   Subject *
                 </label>
                 <input
@@ -270,13 +275,13 @@ const Contact = () => {
                   required
                   value={formData.subject}
                   onChange={handleChange}
-                  placeholder="Full Stack Developer Opportunity / Project Inquiry"
+                  placeholder="Subject"
                   className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block mono text-[11px] text-slate-400 mb-1.5 font-medium">
+                <label className="block mono text-[11px] text-zinc-400 mb-1.5 font-medium">
                   Message *
                 </label>
                 <textarea
@@ -285,12 +290,11 @@ const Contact = () => {
                   rows={5}
                   value={formData.message}
                   onChange={handleChange}
-                  placeholder="Describe your project, timeline, or open role requirements..."
+                  placeholder="Write your message..."
                   className={`${inputClass} resize-none`}
                 />
               </div>
 
-              {/* Status Message */}
               <AnimatePresence>
                 {status === 'success' && (
                   <motion.div
@@ -300,7 +304,7 @@ const Contact = () => {
                     className="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2"
                   >
                     <FaCheck className="text-emerald-400" />
-                    <span>Your message has been dispatched successfully! I will be in touch shortly.</span>
+                    <span>Message dispatched successfully! I will respond shortly.</span>
                   </motion.div>
                 )}
 
@@ -311,18 +315,19 @@ const Contact = () => {
                     exit={{ opacity: 0 }}
                     className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2"
                   >
-                    <span>Failed to transmit message. Please email me directly at karthikeyancs10@gmail.com</span>
+                    <span>Transmission error. Please email directly at karthikeyancs10@gmail.com</span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {/* Submit Button */}
-              <button
+              <motion.button
                 type="submit"
                 disabled={isSubmitting}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 data-cursor="button"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-xs sm:text-sm text-white shadow-lg shadow-indigo-600/30 transition-all cursor-pointer disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)' }}
+                data-cursor-text="SEND"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#ff5722] hover:bg-[#ff6d3d] shadow-lg shadow-[#ff5722]/25 transition-all cursor-pointer disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <span>Transmitting...</span>
@@ -332,7 +337,7 @@ const Contact = () => {
                     <FaPaperPlane size={11} />
                   </>
                 )}
-              </button>
+              </motion.button>
             </form>
           </motion.div>
         </div>

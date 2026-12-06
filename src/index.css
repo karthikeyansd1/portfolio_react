@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-@import 'aos/dist/aos.css';
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -13,154 +12,128 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: #0d0d0f;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #07090e;
-  color: #e2e8f0;
-  overflow-x: hidden;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #0d0d0f;
+  color: #e4e4e7;
+  /* overflow-x: clip preserves position: sticky across all browsers */
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PREMIUM MINIMALIST SCROLLBAR
+   MINIMAL EDITORIAL SCROLLBAR
 ═══════════════════════════════════════════════════════════ */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #07090e;
+  background: #0d0d0f;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #3b82f6, #6366f1, #8b5cf6);
+  background: linear-gradient(180deg, #ff5722, #e85d35, #52525b);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #60a5fa, #818cf8, #a78bfa);
+  background: linear-gradient(180deg, #ff784e, #ff5722, #71717a);
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.35);
+  background: rgba(255, 87, 34, 0.3);
   color: #ffffff;
 }
 
 /* ═══════════════════════════════════════════════════════════
-   FONTS & CODE HIGHLIGHTING
+   TYPOGRAPHY HELPERS
 ═══════════════════════════════════════════════════════════ */
+.font-poster {
+  font-family: 'Anton', Impact, sans-serif;
+  letter-spacing: 0.015em;
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
 .mono, code, pre {
   font-family: 'JetBrains Mono', monospace;
 }
 
-.code-keyword  { color: #f43f5e; font-weight: 600; }
+.code-keyword  { color: #ff784e; font-weight: 600; }
 .code-function { color: #38bdf8; }
 .code-string   { color: #34d399; }
-.code-comment  { color: #64748b; font-style: italic; }
+.code-comment  { color: #71717a; font-style: italic; }
 .code-number   { color: #fbbf24; }
-.code-var      { color: #e2e8f0; }
+.code-var      { color: #e4e4e7; }
 
 /* ═══════════════════════════════════════════════════════════
-   MODERN EXECUTIVE GRADIENTS & TEXT
+   EDITORIAL GLASS & MATTE SURFACES
 ═══════════════════════════════════════════════════════════ */
-.gradient-text {
-  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-accent {
-  background: linear-gradient(135deg, #60a5fa 0%, #818cf8 50%, #c084fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-emerald {
-  background: linear-gradient(135deg, #34d399 0%, #059669 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   LUXURY GLASSMORPHISM
-═══════════════════════════════════════════════════════════ */
-.glass-card {
-  background: rgba(13, 17, 26, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.atelier-card {
+  background: linear-gradient(160deg, rgba(24, 24, 30, 0.88) 0%, rgba(14, 14, 18, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 26px 64px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-.glass-card-hover {
-  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+.atelier-card-hover {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.4s ease;
 }
-.glass-card-hover:hover {
-  border-color: rgba(99, 102, 241, 0.35);
-  box-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.15), 0 0 1px 1px rgba(99, 102, 241, 0.2);
-}
-
-.glass-pill {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.atelier-card-hover:hover {
+  border-color: rgba(255, 87, 34, 0.4);
+  box-shadow: 0 28px 70px -20px rgba(255, 87, 34, 0.16), 0 0 0 1px rgba(255, 87, 34, 0.2);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   SECTION DIVIDERS
-═══════════════════════════════════════════════════════════ */
 .section-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 87, 34, 0.3), rgba(255, 255, 255, 0.1), transparent);
+}
+
+.atelier-grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
 /* ═══════════════════════════════════════════════════════════
-   EXECUTIVE TERMINAL
+   TERMINAL
 ═══════════════════════════════════════════════════════════ */
 .terminal {
-  background: rgba(10, 14, 22, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  backdrop-filter: blur(24px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 20px rgba(99, 102, 241, 0.06);
+  background: rgba(12, 12, 16, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .terminal-header {
-  background: rgba(16, 22, 34, 0.9);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 16px 16px 0 0;
-  padding: 11px 18px;
+  background: rgba(20, 20, 26, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px 18px 0 0;
+  padding: 11px 16px;
   display: flex;
   align-items: center;
   gap: 7px;
 }
 
 .terminal-dot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
 }
 
 /* ═══════════════════════════════════════════════════════════
-   SUBTLE BACKGROUND MESH & GRID PATTERNS
-═══════════════════════════════════════════════════════════ */
-.ambient-grid {
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.dot-pattern {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   MARQUEE ANIMATION
+   MARQUEE & SKILL BAR
 ═══════════════════════════════════════════════════════════ */
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -168,19 +141,18 @@ body {
 }
 
 .animate-marquee {
-  animation: marquee 35s linear infinite;
-}
-.animate-marquee:hover {
-  animation-play-state: paused;
+  animation: marquee 36s linear infinite;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   SKILL BAR
-═══════════════════════════════════════════════════════════ */
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
 .skill-bar {
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
   overflow: hidden;
 }
 

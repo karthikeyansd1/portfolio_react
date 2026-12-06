@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="bgGlow" cx="65%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#ff5722" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0d0d0f" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="shieldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ff5722" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="glassPlate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e2430" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#0d0d12" stop-opacity="0.92"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#0d0d0f"/>
+  <rect width="1600" height="900" fill="url(#bgGlow)"/>
+  <g opacity="0.18" stroke="#ffffff" stroke-width="1">
+    <line x1="0" y1="225" x2="1600" y2="225"/><line x1="0" y1="450" x2="1600" y2="450"/><line x1="0" y1="675" x2="1600" y2="675"/>
+    <line x1="400" y1="0" x2="400" y2="900"/><line x1="800" y1="0" x2="800" y2="900"/><line x1="1200" y1="0" x2="1200" y2="900"/>
+  </g>
+  <g transform="translate(1060 450)" filter="url(#glow)">
+    <circle r="290" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="10 14"/>
+    <circle r="220" fill="none" stroke="#ff5722" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="60 22"/>
+    <circle r="155" fill="none" stroke="url(#shieldStroke)" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(1060 450)">
+    <path d="M0,-140 L118,-84 L118,22 C118,108 60,164 0,192 C-60,164 -118,108 -118,22 L-118,-84 Z"
+      fill="url(#glassPlate)" stroke="url(#shieldStroke)" stroke-width="3"/>
+    <path d="M0,-96 L78,-56 L78,16 C78,74 38,112 0,132 C-38,112 -78,74 -78,16 L-78,-56 Z"
+      fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
+    <polygon points="0,-48 44,0 0,48 -44,0" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="2"/>
+    <circle r="10" fill="#ff5722"/>
+  </g>
+</svg>

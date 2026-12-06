@@ -1,333 +1,388 @@
 import React, { useRef, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { FaCopy, FaCheck, FaDownload, FaGraduationCap, FaMedal, FaCode, FaBolt } from 'react-icons/fa';
+import {
+  motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent,
+} from 'framer-motion';
+import {
+  FaCopy, FaCheck, FaDownload, FaGraduationCap, FaAward, FaCode, FaBolt,
+} from 'react-icons/fa';
 
-const SectionLabel = ({ children }) => (
-  <p className="mono text-xs text-indigo-400 tracking-[0.25em] uppercase mb-2 flex items-center gap-2 font-semibold">
-    <span className="text-indigo-500">{'//'}</span> {children}
-  </p>
-);
-
-const SectionTitle = ({ children, accent }) => (
-  <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-white">
-    {children}
-    {accent && (
-      <span
-        style={{
-          backgroundImage: 'linear-gradient(135deg, #60a5fa 0%, #818cf8 50%, #c084fc 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-        }}
-      >
-        {' '}{accent}
-      </span>
-    )}
-  </h2>
-);
-
-const skills = [
-  { name: 'Python', category: 'backend' },
-  { name: 'Django & DRF', category: 'backend' },
-  { name: 'Vue.js 3', category: 'frontend' },
-  { name: 'Quasar', category: 'frontend' },
-  { name: 'React.js', category: 'frontend' },
-  { name: 'JavaScript (ES6+)', category: 'frontend' },
-  { name: 'TypeScript', category: 'frontend' },
-  { name: 'PostgreSQL', category: 'database' },
-  { name: 'MySQL', category: 'database' },
-  { name: 'Django-Q (Queues)', category: 'backend' },
-  { name: 'REST APIs', category: 'backend' },
-  { name: 'Stripe API', category: 'backend' },
-  { name: 'Docker', category: 'devops' },
-  { name: 'Git & CI/CD', category: 'devops' },
-  { name: 'TailwindCSS', category: 'frontend' },
-  { name: 'Java & Spring Boot', category: 'backend' },
-  { name: 'Query Optimization', category: 'database' },
-  { name: 'Database Indexing', category: 'database' },
+const STORY_SLIDES = [
+  {
+    id: 'profile',
+    num: '01',
+    tab: 'Profile',
+    eyebrow: 'Professional Summary',
+    accent: '#ff5722',
+    bgImage: '/images/about-profile-bg.jpg',
+    title: 'Full Stack Developer · 1.9 Years Experience',
+    body: 'Full Stack Developer with approximately 1.9 years of experience building and maintaining production web applications using Python, Django, Django REST Framework, Vue.js, and Quasar Framework. Experienced in end-to-end feature delivery for a multi-module Property Management System.',
+    cards: [
+      {
+        icon: FaCode,
+        accent: '#ff5722',
+        title: '10+ RESTful APIs & PMS Modules',
+        desc: 'Tenant billing, security deposits, owner disbursements, task scheduling & reserve fund management.',
+      },
+      {
+        icon: FaBolt,
+        accent: '#34d399',
+        title: 'MySQL, PostgreSQL & 30+ Fixes',
+        desc: 'Optimized relational schemas, resolved 30+ production bugs & practiced Agile/Git CI-CD.',
+      },
+    ],
+  },
+  {
+    id: 'education',
+    num: '02',
+    tab: 'Education',
+    eyebrow: 'Academic Background',
+    accent: '#38bdf8',
+    bgImage: '/images/about-edu-bg.jpg',
+    title: 'Bishop Heber College, Trichy',
+    body: 'Completed postgraduate and undergraduate studies in Computer Science at Bishop Heber College, Tiruchirappalli, building strong foundations in algorithms, databases, and software engineering.',
+    cards: [
+      {
+        icon: FaGraduationCap,
+        accent: '#38bdf8',
+        title: 'M.Sc. Computer Science (77%)',
+        desc: 'Bishop Heber College, Trichy · Jun 2021 – Jun 2023',
+      },
+      {
+        icon: FaGraduationCap,
+        accent: '#ff8a65',
+        title: 'B.Sc. Computer Science (78%)',
+        desc: 'Bishop Heber College, Trichy · Jun 2018 – Jun 2021',
+      },
+    ],
+  },
+  {
+    id: 'certifications',
+    num: '03',
+    tab: 'Certifications',
+    eyebrow: 'Certifications & Achievements',
+    accent: '#fb923c',
+    bgImage: '/images/about-award-bg.jpg',
+    title: 'Verified Training & Athletics Recognition',
+    body: 'Completed industry training in Java Full Stack Development and IBM Java Fundamentals alongside university and state-level athletics recognition.',
+    cards: [
+      {
+        icon: FaAward,
+        accent: '#ff5722',
+        title: 'Java Certifications',
+        desc: 'Java Full Stack Development – Softlogic Institute (Mar 2024 – Present) · Java Fundamentals – IBM Developer Skills Network / IBMCE (Jul 2024 – Present).',
+      },
+      {
+        icon: FaAward,
+        accent: '#fbbf24',
+        title: 'Athletics Achievements',
+        desc: 'Gold Medal, university-level athletics meet; Bronze Medal, state-level athletics meet.',
+      },
+    ],
+  },
 ];
 
-/* 3D Tilt Highlight Card */
-const HighlightCard = ({ icon: Icon, title, desc, accent, delay, inView }) => {
-  const cardRef = useRef(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+const RESUME_TECH_LIST = [
+  'Python', 'JavaScript', 'Java', 'C++', 'C', 'HTML5', 'CSS3',
+  'Django', 'DRF', 'Spring Boot', 'Vue.js 3', 'Quasar Framework', 'React.js', 'Bootstrap',
+  'MySQL', 'PostgreSQL', 'Django-Q', 'Stripe SDK', 'JWT',
+];
 
-  const handleMouseMove = (e) => {
-    if (!cardRef.current || window.innerWidth < 768) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 16;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 16;
-    setTilt({ x: -y, y: x });
-  };
+const jsonProfile = `{
+  "name": "Karthikeyan S",
+  "role": "Full Stack Developer",
+  "experience": "Approximately 1.9 Years",
+  "company": "InfiniTechX Technologies Pvt Ltd (Feb 2025 – Present)",
+  "location": "Trichy, Tamil Nadu",
+  "education": [
+    "M.Sc. Computer Science (77%) - Bishop Heber College, Trichy (2021–2023)",
+    "B.Sc. Computer Science (78%) - Bishop Heber College, Trichy (2018–2021)"
+  ],
+  "certifications": [
+    "Java Full Stack Development - Softlogic Institute",
+    "Java Fundamentals - IBM Developer Skills Network / IBMCE"
+  ]
+}`;
 
-  const handleMouseLeave = () => setTilt({ x: 0, y: 0 });
-
-  return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0, rotateX: tilt.x, rotateY: tilt.y } : {}}
-      transition={{ delay, duration: 0.6 }}
-      whileHover={{ y: -4 }}
-      className="p-5 rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-indigo-500/30 transition-all group backdrop-blur-md"
-      style={{ transformStyle: 'preserve-3d' }}
-    >
-      <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5" style={{ background: `${accent}18` }}>
-        <Icon style={{ color: accent, fontSize: 18 }} />
-      </div>
-      <h4 className="text-white text-sm font-bold tracking-tight mb-1 group-hover:text-indigo-300 transition-colors">
-        {title}
-      </h4>
-      <p className="text-slate-400 text-xs leading-relaxed font-normal">
-        {desc}
-      </p>
-    </motion.div>
-  );
-};
+const yamlImpact = `verified_resume_highlights:
+  backend_apis: "10+ RESTful APIs (-25% response latency)"
+  frontend_ui: "Vue.js & Quasar (+20–30% render performance)"
+  database: "MySQL & PostgreSQL (up to 40% faster queries)"
+  payments_and_auth: "Stripe (-15% errors) & JWT (-90% unauthorized risk)"
+  reliability: "30+ bugs resolved (-40% prod issues) · 99% uptime"`;
 
 const About = () => {
   const sectionRef = useRef(null);
-  const inView = useInView(sectionRef, { once: false, margin: '-60px' });
-  const [copied, setCopied] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('all');
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, mass: 0.4 });
+  const progressBarWidth = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
 
-  const jsonCode = `{
-  "developer": "Karthikeyan S",
-  "role": "Full Stack Developer",
-  "location": "Tiruchirappalli, Tamil Nadu, India",
-  "experience": "1.7+ Years (Production)",
-  "education": [
-    "M.Sc. Computer Science (77%) - Bishop Heber College",
-    "B.Sc. Computer Science (78%) - Bishop Heber College"
-  ],
-  "certifications": [
-    "Java Full Stack - Softlogic Institute",
-    "Java Fundamentals - IBM Developer Skills Network"
-  ],
-  "athletics": "University Gold Medalist & State Bronze Medalist",
-  "specialties": [
-    "Python / Django / DRF",
-    "Vue.js 3 / Quasar / React",
-    "PostgreSQL / MySQL Tuning",
-    "Django-Q / Stripe Payments"
-  ],
-  "contact": {
-    "phone": "+91 87780 76919",
-    "email": "karthikeyancs10@gmail.com",
-    "linkedin": "linkedin.com/in/karthikeyanssd",
-    "portfolio": "https://portfoliosk-react.vercel.app/"
-  },
-  "status": "Available for Full-Time Roles"
-}`;
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [copied, setCopied] = useState(false);
+
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+    const next = latest < 0.34 ? 0 : latest < 0.68 ? 1 : 2;
+    if (next !== slideIdx) {
+      setDirection(next > slideIdx ? 1 : -1);
+      setSlideIdx(next);
+    }
+  });
+
+  const currentSlide = STORY_SLIDES[slideIdx];
+  const showYaml = slideIdx >= 1;
 
   const copyCode = () => {
-    navigator.clipboard.writeText(jsonCode);
+    navigator.clipboard.writeText(showYaml ? yamlImpact : jsonProfile);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2200);
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  const filteredSkills = activeCategory === 'all'
-    ? skills
-    : skills.filter((s) => s.category === activeCategory);
-
   return (
-    <section
-      id="about"
-      ref={sectionRef}
-      className="relative py-24 sm:py-36 overflow-hidden bg-[#07090e]"
-    >
-      <div className="section-divider mb-0" />
+    <section id="about" ref={sectionRef} className="relative h-[280vh] bg-[#0d0d0f]">
+      <div className="section-divider" />
 
-      {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div className="sticky top-0 min-h-screen lg:h-screen flex flex-col justify-center overflow-hidden pt-20 pb-4">
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={currentSlide.id}
+            src={currentSlide.bgImage}
+            alt=""
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 0.2, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.65 }}
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          />
+        </AnimatePresence>
         <div
-          className="absolute top-1/4 right-0 w-[500px] h-[500px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.06), transparent 70%)', filter: 'blur(90px)' }}
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 60% 50%, transparent 10%, rgba(13,13,15,0.92) 78%)',
+          }}
         />
-        <div
-          className="absolute bottom-10 left-0 w-[450px] h-[450px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.05), transparent 70%)', filter: 'blur(90px)' }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-
-          {/* ── LEFT: Narrative & Pillars ── */}
-          <div className="space-y-6 sm:space-y-8">
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 md:px-12 space-y-4 sm:space-y-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <SectionLabel>Professional Overview</SectionLabel>
-              <SectionTitle accent="Purpose & Reliability">
-                Engineering With
-              </SectionTitle>
+              <p className="mono text-[11px] text-[#ff5722] tracking-[0.24em] uppercase mb-1.5 font-bold flex items-center gap-2">
+                <span className="w-2 h-2 bg-[#ff5722] inline-block" />
+                <span>02 — PROFILE, EDUCATION & CREDENTIALS</span>
+              </p>
+              <h2 className="font-poster uppercase text-3xl sm:text-5xl md:text-[3.4rem] tracking-tight text-white leading-[0.95]">
+                ABOUT <span className="text-zinc-500">& BACKGROUND</span>
+              </h2>
             </div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.1, duration: 0.7 }}
-              className="text-slate-300 text-sm sm:text-base leading-relaxed font-normal"
-            >
-              I am a dedicated <span className="text-white font-semibold">Full Stack Developer</span> with 1.7+ years of production experience crafting performant web platforms. My core stack centers on <span className="text-indigo-400 font-medium">Python, Django, Django REST Framework, Vue.js 3, Quasar, and PostgreSQL</span>, bridging clean backend architecture with intuitive, responsive user experiences.
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.2, duration: 0.7 }}
-              className="text-slate-300 text-sm sm:text-base leading-relaxed font-normal"
-            >
-              Beyond technical engineering, I bring an elite athletic background as a <span className="text-white font-semibold">University Gold Medalist & State Bronze Medalist in Athletics</span>. That competitive training instills deep daily discipline, endurance through complex debugging sessions, and high focus under pressure.
-            </motion.p>
-
-            {/* Quick Education & Athletic Badges */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.28 }}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"
-            >
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-start gap-3">
-                <FaGraduationCap className="text-indigo-400 text-lg flex-shrink-0 mt-0.5" />
-                <div>
-                  <h5 className="text-white text-xs font-bold">M.Sc. & B.Sc. Computer Science</h5>
-                  <p className="mono text-[11px] text-slate-400 mt-0.5">Bishop Heber College, Trichy (77% & 78%)</p>
+            <div className="flex items-center gap-4">
+              <div className="w-36 sm:w-48 space-y-1.5">
+                <div className="flex justify-between mono text-[10px] text-zinc-400">
+                  <span>SCROLL PROGRESS</span>
+                  <span className="text-white font-bold">
+                    {currentSlide.num} / 0{STORY_SLIDES.length}
+                  </span>
+                </div>
+                <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
+                  <motion.div
+                    style={{ width: progressBarWidth }}
+                    className="h-full bg-[#ff5722]"
+                  />
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-start gap-3">
-                <FaMedal className="text-amber-400 text-lg flex-shrink-0 mt-0.5" />
-                <div>
-                  <h5 className="text-white text-xs font-bold">Gold & Bronze Medalist</h5>
-                  <p className="mono text-[11px] text-slate-400 mt-0.5">University & State Athletic Track Meets</p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* 4 Engineering Pillars */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
-              <HighlightCard
-                icon={FaBolt}
-                title="Performance Optimization"
-                desc="Engineered query indexing and caching yielding 40% faster response times across datasets."
-                accent="#3b82f6"
-                delay={0.35}
-                inView={inView}
-              />
-              <HighlightCard
-                icon={FaCode}
-                title="Full-Stack Delivery"
-                desc="10+ scalable RESTful APIs shipped with end-to-end frontend interfaces in Vue 3 and Quasar."
-                accent="#8b5cf6"
-                delay={0.42}
-                inView={inView}
-              />
-            </div>
-
-            {/* Resume Button */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={inView ? { opacity: 1 } : {}}
-              transition={{ delay: 0.5 }}
-              className="pt-2"
-            >
               <a
                 href="/resume.pdf"
                 download="Karthikeyan_S_Resume.pdf"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-xs text-white bg-white/[0.05] border border-white/[0.1] hover:bg-white/[0.09] hover:border-indigo-500/40 transition-all cursor-pointer shadow-sm"
+                data-cursor="button"
+                data-cursor-text="PDF"
+                className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#0d0d0f] hover:bg-[#ff5722] hover:text-white transition-colors mono text-[11px] font-bold uppercase tracking-wider"
               >
-                <FaDownload size={12} className="text-indigo-400" />
-                <span>Download Official Resume (PDF)</span>
+                <FaDownload size={10} />
+                <span>Resume</span>
               </a>
-            </motion.div>
+            </div>
           </div>
 
-          {/* ── RIGHT: Terminal JSON Profile & Competencies ── */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ delay: 0.25, duration: 0.8 }}
-            className="space-y-6"
-          >
-            {/* Developer JSON Terminal */}
-            <div className="terminal shadow-2xl">
-              <div className="terminal-header justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="terminal-dot bg-red-500/80" />
-                  <div className="terminal-dot bg-amber-500/80" />
-                  <div className="terminal-dot bg-emerald-500/80" />
-                  <span className="mono text-xs text-slate-400 ml-2 font-medium">developer_profile.json</span>
-                </div>
+          <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-6 lg:gap-8 items-stretch">
+            {/* LEFT: Scroll-Driven Story Slide Card */}
+            <div className="atelier-card rounded-2xl p-5 sm:p-7 relative overflow-hidden flex flex-col justify-between min-h-[360px] sm:min-h-[380px]">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={currentSlide.bgImage}
+                  src={currentSlide.bgImage}
+                  alt=""
+                  aria-hidden="true"
+                  initial={{ opacity: 0, scale: 1.08 }}
+                  animate={{ opacity: 0.48, scale: 1.02 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+                />
+              </AnimatePresence>
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(135deg, rgba(13,13,16,0.92) 0%, rgba(13,13,16,0.78) 55%, rgba(13,13,16,0.58) 100%)',
+                }}
+              />
+              <div
+                className="absolute top-0 left-0 right-0 h-[2.5px] z-20"
+                style={{ background: `linear-gradient(90deg, ${currentSlide.accent}, transparent)` }}
+              />
 
-                <button
-                  onClick={copyCode}
-                  data-cursor="button"
-                  data-cursor-text={copied ? "COPIED" : "COPY"}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] mono text-slate-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] transition-all cursor-pointer"
-                >
-                  {copied ? (
-                    <>
-                      <FaCheck className="text-emerald-400" size={10} />
-                      <span className="text-emerald-400 font-bold">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <FaCopy size={10} />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="p-4 sm:p-5 mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto text-slate-300 bg-[#080b12]/90">
-                <pre className="text-slate-300">
-                  <code dangerouslySetInnerHTML={{
-                    __html: jsonCode
-                      .replace(/"(.*?)":/g, '<span class="code-keyword">"$1"</span>:')
-                      .replace(/: "(.*?)"/g, ': <span class="code-string">"$1"</span>')
-                      .replace(/: true/g, ': <span class="code-function">true</span>')
-                  }} />
-                </pre>
-              </div>
-            </div>
-
-            {/* Interactive Core Competencies Filter */}
-            <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] backdrop-blur-md">
-              <div className="flex items-center justify-between mb-3.5">
-                <h4 className="text-white text-xs font-bold tracking-wider uppercase mono">
-                  Core Competencies
-                </h4>
-                <div className="flex gap-1.5 flex-wrap">
-                  {['all', 'backend', 'frontend', 'database'].map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setActiveCategory(cat)}
-                      data-cursor="button"
-                      className={`px-2.5 py-0.5 rounded-lg text-[10px] mono font-semibold capitalize transition-all cursor-pointer ${
-                        activeCategory === cat
-                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
-                          : 'text-slate-400 hover:text-slate-200 bg-white/[0.04]'
+              <div className="relative z-10 flex items-center justify-between border-b border-white/[0.07] pb-3.5 mb-4">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {STORY_SLIDES.map((s, idx) => (
+                    <span
+                      key={s.id}
+                      className={`mono text-[10px] px-2.5 py-1 rounded-md transition-all ${
+                        idx === slideIdx
+                          ? 'bg-[#ff5722] text-white font-bold'
+                          : 'bg-white/[0.04] text-zinc-500'
                       }`}
                     >
-                      {cat}
-                    </button>
+                      {s.num} {s.tab}
+                    </span>
+                  ))}
+                </div>
+                <span className="mono text-[10px] text-zinc-500 hidden sm:inline">Scroll ↓</span>
+              </div>
+
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={currentSlide.id}
+                  custom={direction}
+                  initial={{ opacity: 0, y: direction * 28, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: direction * -28, scale: 0.98 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative z-10 space-y-4 my-auto"
+                >
+                  <div>
+                    <span className="mono text-[10px] tracking-[0.2em] uppercase font-bold text-[#ff784e]">
+                      {currentSlide.num} {'//'} {currentSlide.eyebrow}
+                    </span>
+                    <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white mt-1 tracking-tight">
+                      {currentSlide.title}
+                    </h3>
+                  </div>
+
+                  <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">
+                    {currentSlide.body}
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    {currentSlide.cards.map((item, cIdx) => {
+                      const Icon = item.icon;
+                      return (
+                        <motion.div
+                          key={item.title}
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.1 + cIdx * 0.08, duration: 0.35 }}
+                          whileHover={{ y: -3, borderColor: 'rgba(255, 87, 34, 0.45)' }}
+                          className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08] transition-colors"
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <Icon style={{ color: item.accent, fontSize: 13 }} />
+                            <h4 className="text-white text-xs font-bold">{item.title}</h4>
+                          </div>
+                          <p className="text-zinc-400 text-[11px] leading-relaxed">{item.desc}</p>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* RIGHT: Resume JSON/YAML Spec + Exact Resume Technical List */}
+            <div className="flex flex-col justify-between gap-4">
+              <div className="terminal flex-1 flex flex-col">
+                <div className="terminal-header justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="terminal-dot bg-[#ff5722]" />
+                    <div className="terminal-dot bg-amber-400/80" />
+                    <div className="terminal-dot bg-emerald-400/80" />
+                    <span className="mono text-[11px] text-zinc-300 ml-2 font-semibold">
+                      {showYaml ? 'verified_metrics.yml' : 'resume_profile.json'}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={copyCode}
+                    data-cursor="button"
+                    data-cursor-text={copied ? 'COPIED' : 'COPY'}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] mono text-zinc-300 hover:text-white bg-white/[0.05] border border-white/[0.08] cursor-pointer"
+                  >
+                    {copied ? (
+                      <>
+                        <FaCheck className="text-emerald-400" size={9} />
+                        <span className="text-emerald-400 font-bold">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <FaCopy size={9} />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="p-4 sm:p-5 mono text-[11px] sm:text-xs leading-relaxed overflow-x-auto text-zinc-300 flex-1 flex items-center">
+                  <AnimatePresence mode="wait">
+                    <motion.pre
+                      key={showYaml ? 'yaml' : 'json'}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25 }}
+                      className="w-full"
+                    >
+                      {showYaml ? (
+                        <code
+                          dangerouslySetInnerHTML={{
+                            __html: yamlImpact
+                              .replace(/^(\s*[a-zA-Z0-9_]+):/gm, '<span class="code-keyword">$1</span>:')
+                              .replace(/"(.*?)"/g, '<span class="code-string">"$1"</span>'),
+                          }}
+                        />
+                      ) : (
+                        <code
+                          dangerouslySetInnerHTML={{
+                            __html: jsonProfile
+                              .replace(/"(.*?)":/g, '<span class="code-keyword">"$1"</span>:')
+                              .replace(/: "(.*?)"/g, ': <span class="code-string">"$1"</span>'),
+                          }}
+                        />
+                      )}
+                    </motion.pre>
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl atelier-card">
+                <p className="mono text-[10px] text-zinc-400 uppercase tracking-[0.2em] mb-2.5">
+                  Technical Stack (From Resume)
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {RESUME_TECH_LIST.map((c) => (
+                    <span
+                      key={c}
+                      className="mono text-[10px] px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.07] text-zinc-200"
+                    >
+                      {c}
+                    </span>
                   ))}
                 </div>
               </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {filteredSkills.map((s) => (
-                  <span
-                    key={s.name}
-                    className="px-2.5 py-1 rounded-lg text-xs mono font-medium text-slate-300 bg-white/[0.04] border border-white/[0.06] hover:border-indigo-500/40 hover:text-white transition-colors cursor-default"
-                  >
-                    {s.name}
-                  </span>
-                ))}
-              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

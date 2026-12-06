@@ -1,287 +1,328 @@
 import React, { useRef, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
+import {
+  motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent,
+} from 'framer-motion';
+import { FaCheckCircle } from 'react-icons/fa';
 
-const categories = [
+const SKILL_DOMAINS = [
   {
-    label: 'Backend & Architecture',
-    accent: '#3b82f6',
-    skills: [
-      { name: 'Python', level: 95 },
-      { name: 'Django & DRF', level: 95 },
-      { name: 'RESTful API Architecture', level: 96 },
-      { name: 'Django-Q (Task Queues)', level: 88 },
-      { name: 'JWT & RBAC Authentication', level: 92 },
-      { name: 'Java & Spring Boot', level: 78 },
+    id: 'languages-frameworks',
+    num: '01',
+    label: 'Languages & Frameworks',
+    accent: '#ff5722',
+    bgImage: '/images/skills-code-art.svg',
+    description:
+      'Core programming languages and full-stack web frameworks listed in my technical profile.',
+    groups: [
+      {
+        heading: 'Programming Languages',
+        items: ['Python', 'JavaScript', 'Java', 'C++', 'C', 'HTML5', 'CSS3'],
+      },
+      {
+        heading: 'Frameworks',
+        items: [
+          'Django',
+          'Django REST Framework',
+          'Spring Boot',
+          'Vue.js 3',
+          'Quasar Framework',
+          'React.js',
+          'Bootstrap',
+        ],
+      },
+    ],
+    verifiedMetrics: [
+      { label: 'RESTful APIs', value: '10+ Built' },
+      { label: 'API Latency Cut', value: '-25%' },
+      { label: 'Frontend Render', value: '+20–30%' },
     ],
   },
   {
-    label: 'Frontend & Reactive UI',
-    accent: '#8b5cf6',
-    skills: [
-      { name: 'Vue.js 3', level: 92 },
-      { name: 'Quasar Framework', level: 90 },
-      { name: 'React.js', level: 86 },
-      { name: 'JavaScript (ES6+) & TypeScript', level: 93 },
-      { name: 'TailwindCSS & CSS3', level: 92 },
-      { name: 'Responsive Web Design', level: 95 },
+    id: 'backend-libraries',
+    num: '02',
+    label: 'API, Backend & Libraries',
+    accent: '#ff8a65',
+    bgImage: '/images/skills-api-art.svg',
+    description:
+      'Backend API architecture, authentication pipelines, background job scheduling, and payments.',
+    groups: [
+      {
+        heading: 'Libraries',
+        items: ['Django-Q', 'Stripe SDK', 'JWT'],
+      },
+      {
+        heading: 'API, Backend & Technologies',
+        items: [
+          'RESTful APIs',
+          'DRF Serializers',
+          'JWT-based Authentication',
+          'Stripe Payment Integration',
+          'MVC Architecture',
+          'Task Scheduling (Django-Q/Cron)',
+          'Background Task Queues',
+          'Payment Pipelines',
+          'Debugging & Root-Cause Analysis',
+        ],
+      },
+    ],
+    verifiedMetrics: [
+      { label: 'Unauthorized Risk', value: '-90% (JWT)' },
+      { label: 'Payment Errors', value: '-15% (Stripe)' },
+      { label: 'Bugs Resolved', value: '30+ Issues' },
     ],
   },
   {
-    label: 'Databases & Query Tuning',
-    accent: '#10b981',
-    skills: [
-      { name: 'PostgreSQL', level: 92 },
-      { name: 'MySQL', level: 90 },
-      { name: 'Relational Schema Design', level: 92 },
-      { name: 'Composite Indexing', level: 88 },
-      { name: 'SQL Query Optimization', level: 88 },
-      { name: 'Database Normalization', level: 90 },
+    id: 'database',
+    num: '03',
+    label: 'Database & Retrieval',
+    accent: '#34d399',
+    bgImage: '/images/skills-db-art.svg',
+    description:
+      'Relational schema design, indexing strategies, normalization, and production SQL optimization.',
+    groups: [
+      {
+        heading: 'Database Engines & Techniques',
+        items: [
+          'MySQL',
+          'PostgreSQL',
+          'Database Schema Design',
+          'Query Optimization',
+          'Indexing',
+          'Normalization',
+        ],
+      },
+    ],
+    verifiedMetrics: [
+      { label: 'Query Efficiency', value: 'Up to +40%' },
+      { label: 'Production Issues', value: '-40% Drop' },
+      { label: 'Data Layer', value: 'MySQL & PostgreSQL' },
     ],
   },
   {
-    label: 'DevOps & Tooling',
-    accent: '#f59e0b',
-    skills: [
-      { name: 'Git & GitHub Workflows', level: 94 },
-      { name: 'CI/CD Pipelines', level: 86 },
-      { name: 'Docker Containers', level: 82 },
-      { name: 'Stripe API Integration', level: 90 },
-      { name: 'Postman & Root-Cause QA', level: 92 },
-      { name: 'Agile & Scrum Practices', level: 90 },
+    id: 'tools-workflow',
+    num: '04',
+    label: 'Version Control & Project Tools',
+    accent: '#38bdf8',
+    bgImage: '/images/skills-cicd-art.svg',
+    description:
+      'Git workflows, CI/CD cloud deployments, API testing, and Agile sprint collaboration.',
+    groups: [
+      {
+        heading: 'Developer Tools & Version Control',
+        items: [
+          'Git & GitHub (Branching, PRs, Code Reviews, Merge Resolution)',
+          'Git-based CI/CD Pipelines',
+          'Postman (API Testing & Debugging)',
+          'Responsive Web Design',
+          'Agile / Scrum Practices',
+        ],
+      },
+    ],
+    verifiedMetrics: [
+      { label: 'Demo Uptime', value: '99%' },
+      { label: 'Delivery Model', value: 'Agile / Scrum' },
+      { label: 'Deployment', value: 'Git CI/CD' },
     ],
   },
 ];
 
-const SkillBar = ({ name, level, accent, inView, delay }) => {
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -15 }}
-      animate={inView ? { opacity: 1, x: 0 } : {}}
-      transition={{ delay, duration: 0.5 }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      data-cursor="hover"
-      className="p-1.5 -mx-1 rounded-lg hover:bg-white/[0.04] transition-all cursor-default"
-    >
-      <div className="flex justify-between items-center mb-1.5">
-        <span className={`mono text-xs transition-colors ${hovered ? 'text-white font-bold' : 'text-slate-300'}`}>
-          {name}
-        </span>
-        <motion.span
-          animate={{ scale: hovered ? 1.12 : 1 }}
-          className="mono text-xs font-bold"
-          style={{ color: accent }}
-        >
-          {level}%
-        </motion.span>
-      </div>
-      <div className="skill-bar">
-        <motion.div
-          className="skill-bar-fill"
-          style={{
-            transformOrigin: 'left',
-            background: `linear-gradient(90deg, ${accent}, #818cf8, #ffffff)`,
-            boxShadow: hovered ? `0 0 12px ${accent}` : `0 0 6px ${accent}40`,
-          }}
-          initial={{ scaleX: 0 }}
-          animate={inView ? { scaleX: level / 100 } : { scaleX: 0 }}
-          transition={{ delay: delay + 0.1, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        />
-      </div>
-    </motion.div>
-  );
-};
-
-const SkillCategoryCard = ({ cat, ci, inView }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ delay: ci * 0.1, duration: 0.7 }}
-      whileHover={{ y: -4 }}
-      className="relative rounded-2xl overflow-hidden shadow-xl h-full flex flex-col justify-between p-5 sm:p-6 bg-white/[0.03] border border-white/[0.08] hover:border-indigo-500/35 transition-all backdrop-blur-md"
-    >
-      {/* Top Accent Line */}
-      <div
-        className="absolute top-0 left-0 right-0 h-[2px]"
-        style={{ background: `linear-gradient(90deg, ${cat.accent}, transparent)` }}
-      />
-
-      <div>
-        <div className="flex items-center gap-2 mb-5">
-          <div
-            className="w-2.5 h-2.5 rounded-full"
-            style={{ background: cat.accent, boxShadow: `0 0 8px ${cat.accent}` }}
-          />
-          <h3 className="mono text-xs font-bold tracking-wider uppercase text-white">
-            {cat.label}
-          </h3>
-        </div>
-
-        <div className="space-y-3">
-          {cat.skills.map((sk, si) => (
-            <SkillBar
-              key={sk.name}
-              name={sk.name}
-              level={sk.level}
-              accent={cat.accent}
-              inView={inView}
-              delay={0.25 + ci * 0.1 + si * 0.05}
-            />
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
 const Skills = () => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: false, margin: '-60px' });
-  const [terminalTab, setTerminalTab] = useState(0);
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, mass: 0.4 });
+  const progressWidth = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
 
-  const terminalTabs = [
-    {
-      title: 'runtime-env',
-      command: 'pip list | grep -E "django|vue|quasar|postgres"',
-      lines: [
-        'karthi@production-server:~$ pip list --format=columns',
-        'Package                  Version      Status',
-        '-----------------------  -----------  -------',
-        'Django                   5.1.2        Production-Ready',
-        'djangorestframework      3.15.0       Active',
-        'django-q2                1.7.0        Workers Live',
-        'vue                      3.4.0        Reactive',
-        'quasar                   2.14.0       UI Core',
-        'psycopg2-binary          2.9.9        Connected',
-      ],
-    },
-    {
-      title: 'benchmarks',
-      command: 'python manage.py test_perf --all',
-      lines: [
-        'Starting API throughput verification...',
-        '✓ REST API Latency: 25% reduction with optimized querysets',
-        '✓ PostgreSQL Query Times: 40% speedup via composite indexing',
-        '✓ Frontend Load Time: +25% performance boost using Quasar UI components',
-        '✓ Status: All 42 unit & integration tests passed in 1.48s [SUCCESS]',
-      ],
-    },
-    {
-      title: 'system-status',
-      command: 'systemctl status fullstack-app',
-      lines: [
-        '● fullstack-app.service - Karthikeyan Portfolio Production App',
-        '   Loaded: loaded (/etc/systemd/system/fullstack-app.service)',
-        '   Active: active (running) - Uptime 99.9%',
-        '   Main PID: 1042 (gunicorn/uvicorn workers)',
-        '   Memory: 184.2M / 1.0G (Optimized)',
-        '   Tasks: 4 worker threads handling asynchronous queues',
-      ],
-    },
-  ];
+  const [domainIdx, setDomainIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
+
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+    const idx = Math.min(SKILL_DOMAINS.length - 1, Math.floor(latest * SKILL_DOMAINS.length));
+    if (idx !== domainIdx) {
+      setDirection(idx > domainIdx ? 1 : -1);
+      setDomainIdx(idx);
+    }
+  });
+
+  const currentDomain = SKILL_DOMAINS[domainIdx];
 
   return (
-    <section id="skills" className="relative py-24 sm:py-36 overflow-hidden bg-[#07090e]">
-      <div className="section-divider mb-0" />
+    <section id="skills" ref={sectionRef} className="relative h-[320vh] bg-[#0d0d0f]">
+      <div className="section-divider" />
 
-      {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div className="sticky top-0 min-h-screen lg:h-screen flex flex-col justify-center overflow-hidden pt-20 pb-4">
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={currentDomain.id}
+            src={currentDomain.bgImage}
+            alt=""
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 0.2, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6 }}
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          />
+        </AnimatePresence>
         <div
-          className="absolute top-1/4 left-1/3 w-[500px] h-[500px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.06), transparent 70%)', filter: 'blur(90px)' }}
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 65% 50%, transparent 10%, rgba(13,13,15,0.92) 78%)',
+          }}
         />
-        <div
-          className="absolute bottom-10 right-1/4 w-[450px] h-[450px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.05), transparent 70%)', filter: 'blur(90px)' }}
-        />
-      </div>
-
-      <div ref={ref} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="text-center mb-12 sm:mb-16 max-w-2xl mx-auto"
-        >
-          <p className="mono text-xs text-indigo-400 tracking-[0.25em] uppercase mb-2 font-semibold">
-            {'// '}TECHNICAL TOOLKIT & ARCHITECTURE
-          </p>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Technical Proficiency &{' '}
-            <span
-              style={{
-                backgroundImage: 'linear-gradient(135deg, #60a5fa 0%, #818cf8 50%, #c084fc 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              Core Competencies
-            </span>
-          </h2>
-          <p className="text-slate-400 text-xs sm:text-sm mt-3 font-normal">
-            Comprehensive skill set spanning high-throughput backend APIs, reactive frontend frameworks, relational database optimization, and CI/CD pipelines.
-          </p>
-        </motion.div>
-
-        {/* 4-Column Skill Categories */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {categories.map((cat, ci) => (
-            <SkillCategoryCard key={cat.label} cat={cat} ci={ci} inView={inView} />
-          ))}
-        </div>
-
-        {/* Interactive Developer Terminal Sandbox */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.6, duration: 0.7 }}
-          className="mt-12 sm:mt-16 max-w-3xl mx-auto w-full"
-        >
-          <div className="terminal shadow-2xl overflow-hidden">
-            <div className="terminal-header justify-between flex-wrap gap-2 px-4 py-3">
-              <div className="flex items-center gap-2">
-                <div className="terminal-dot bg-red-500/80" />
-                <div className="terminal-dot bg-amber-500/80" />
-                <div className="terminal-dot bg-emerald-500/80" />
-                <span className="mono text-slate-400 text-xs ml-2 font-medium">bash ~ karthi@portfolio</span>
-              </div>
-
-              {/* Tabs */}
-              <div className="flex gap-1.5 flex-wrap">
-                {terminalTabs.map((t, idx) => (
-                  <button
-                    key={t.title}
-                    onClick={() => setTerminalTab(idx)}
-                    data-cursor="button"
-                    className={`mono text-[11px] px-2.5 py-1 rounded-lg transition-all cursor-pointer font-medium ${
-                      terminalTab === idx
-                        ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200 bg-white/[0.04]'
-                    }`}
-                  >
-                    {t.title}
-                  </button>
-                ))}
-              </div>
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 md:px-12 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p className="mono text-[11px] text-[#ff5722] tracking-[0.24em] uppercase mb-1.5 font-bold flex items-center gap-2">
+                <span className="w-2 h-2 bg-[#ff5722] inline-block" />
+                <span>05 — TECHNICAL SKILLS & TOOLS</span>
+              </p>
+              <h2 className="font-poster uppercase text-3xl sm:text-5xl md:text-[3.4rem] tracking-tight text-white leading-[0.95]">
+                TECHNICAL SKILLS <span className="text-zinc-500">& STACK</span>
+              </h2>
             </div>
 
-            <div className="p-4 sm:p-5 mono text-xs leading-6 bg-[#080b12]/95 overflow-x-auto">
-              <p className="flex items-center gap-2 mb-2">
-                <span className="text-emerald-400 font-bold">➜</span>
-                <span className="text-indigo-300 font-semibold">{terminalTabs[terminalTab].command}</span>
-              </p>
-              <div className="space-y-1 text-slate-300">
-                {terminalTabs[terminalTab].lines.map((line, li) => (
-                  <p key={li} className="whitespace-pre">{line}</p>
-                ))}
+            <div className="w-40 sm:w-52 space-y-1.5">
+              <div className="flex justify-between mono text-[10px] text-zinc-400">
+                <span>SCROLL CATEGORIES</span>
+                <span className="text-white font-bold">
+                  0{domainIdx + 1} / 0{SKILL_DOMAINS.length}
+                </span>
+              </div>
+              <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
+                <motion.div style={{ width: progressWidth }} className="h-full bg-[#ff5722]" />
               </div>
             </div>
           </div>
-        </motion.div>
+
+          <div
+            className="atelier-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative overflow-hidden"
+            style={{ perspective: '1200px' }}
+          >
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={currentDomain.bgImage}
+                src={currentDomain.bgImage}
+                alt=""
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 1.08 }}
+                animate={{ opacity: 0.6, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7 }}
+                className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+              />
+            </AnimatePresence>
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(115deg, rgba(13,13,16,0.92) 0%, rgba(13,13,16,0.78) 55%, rgba(13,13,16,0.58) 100%)',
+              }}
+            />
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px] z-20"
+              style={{ background: `linear-gradient(90deg, ${currentDomain.accent}, transparent)` }}
+            />
+
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={currentDomain.id}
+                custom={direction}
+                initial={{ opacity: 0, y: direction * 26, rotateX: direction * 6 }}
+                animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                exit={{ opacity: 0, y: direction * -26, rotateX: direction * -6 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-6 lg:gap-10 items-center"
+              >
+                {/* LEFT: Category Info & Verified Resume Outcomes */}
+                <div className="space-y-4">
+                  <div>
+                    <span
+                      className="mono text-[10px] tracking-[0.2em] uppercase font-bold"
+                      style={{ color: currentDomain.accent }}
+                    >
+                      Category {currentDomain.num} / 0{SKILL_DOMAINS.length} {'//'} Scroll ↓
+                    </span>
+                    <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white mt-1">
+                      {currentDomain.label}
+                    </h3>
+                    <p className="text-zinc-300 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                      {currentDomain.description}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    {currentDomain.verifiedMetrics.map((m) => (
+                      <div
+                        key={m.label}
+                        className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]"
+                      >
+                        <p className="font-display text-base font-extrabold text-white">{m.value}</p>
+                        <p className="mono text-[9px] text-zinc-400 uppercase mt-0.5">{m.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* RIGHT: Exact Resume Skill Pills */}
+                <div className="space-y-4">
+                  {currentDomain.groups.map((grp) => (
+                    <div
+                      key={grp.heading}
+                      className="p-4 rounded-2xl bg-[#0b0b0e] border border-white/[0.08] space-y-3"
+                    >
+                      <p
+                        className="mono text-[10px] uppercase tracking-[0.18em] font-bold"
+                        style={{ color: currentDomain.accent }}
+                      >
+                        {grp.heading}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {grp.items.map((item, idx) => (
+                          <motion.span
+                            key={item}
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: idx * 0.03, duration: 0.25 }}
+                            whileHover={{ scale: 1.04, borderColor: currentDomain.accent }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] mono text-xs text-zinc-100 transition-colors"
+                          >
+                            <FaCheckCircle style={{ color: currentDomain.accent }} size={10} />
+                            <span>{item}</span>
+                          </motion.span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {SKILL_DOMAINS.map((dom, idx) => {
+              const active = idx === domainIdx;
+              return (
+                <div
+                  key={dom.id}
+                  className={`p-3 rounded-xl border transition-all ${
+                    active
+                      ? 'bg-white/[0.08] border-[#ff5722]/60'
+                      : 'bg-white/[0.02] border-white/[0.07] opacity-55'
+                  }`}
+                >
+                  <span className="mono text-[10px] font-bold block" style={{ color: dom.accent }}>
+                    {dom.num}
+                  </span>
+                  <p className="text-xs font-bold text-white truncate mt-0.5">{dom.label}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

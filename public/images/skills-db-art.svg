@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="dbGlow" cx="67%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.26"/>
+      <stop offset="50%" stop-color="#059669" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0d0d0f" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="disc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#111618"/><stop offset="50%" stop-color="#1c2725"/><stop offset="100%" stop-color="#111618"/>
+    </linearGradient>
+    <filter id="g3" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#0d0d0f"/>
+  <rect width="1600" height="900" fill="url(#dbGlow)"/>
+  <g transform="translate(1080 460)">
+    <g transform="translate(0 160)">
+      <ellipse cx="0" cy="0" rx="260" ry="74" fill="url(#disc)" stroke="#34d399" stroke-opacity="0.55" stroke-width="2"/>
+    </g>
+    <g transform="translate(0 55)">
+      <ellipse cx="0" cy="0" rx="260" ry="74" fill="url(#disc)" stroke="#34d399" stroke-opacity="0.7" stroke-width="2"/>
+    </g>
+    <g transform="translate(0 -50)">
+      <ellipse cx="0" cy="0" rx="260" ry="74" fill="url(#disc)" stroke="#34d399" stroke-opacity="0.85" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(0 -155)" filter="url(#g3)">
+      <ellipse cx="0" cy="0" rx="260" ry="74" fill="#172421" stroke="#6ee7b7" stroke-width="3"/>
+      <ellipse cx="0" cy="0" rx="150" ry="40" fill="none" stroke="#34d399" stroke-opacity="0.6" stroke-dasharray="10 8" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="10" fill="#34d399"/>
+    </g>
+    <line x1="0" y1="-260" x2="0" y2="240" stroke="#34d399" stroke-opacity="0.45" stroke-width="2"/>
+  </g>
+</svg>

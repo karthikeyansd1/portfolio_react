@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="codeGlow" cx="68%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#ff5722" stop-opacity="0.3"/>
+      <stop offset="50%" stop-color="#ff8a65" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0d0d0f" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="isoTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a2a33"/><stop offset="100%" stop-color="#141418"/>
+    </linearGradient>
+    <linearGradient id="isoEdge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff5722"/><stop offset="100%" stop-color="#ffb088"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#0d0d0f"/>
+  <rect width="1600" height="900" fill="url(#codeGlow)"/>
+  <g transform="translate(1050 450)">
+    <g transform="translate(-140 -90)">
+      <polygon points="0,-80 140,-10 0,60 -140,-10" fill="url(#isoTop)" stroke="#ff5722" stroke-opacity="0.65" stroke-width="2"/>
+      <polygon points="-140,-10 0,60 0,145 -140,75" fill="#101014" stroke="#ffffff" stroke-opacity="0.12"/>
+      <polygon points="140,-10 0,60 0,145 140,75" fill="#18181f" stroke="#ff5722" stroke-opacity="0.3"/>
+    </g>
+    <g transform="translate(110 -30)">
+      <polygon points="0,-95 165,-15 0,65 -165,-15" fill="url(#isoTop)" stroke="url(#isoEdge)" stroke-width="2.5"/>
+      <polygon points="-165,-15 0,65 0,165 -165,85" fill="#0f0f13" stroke="#ffffff" stroke-opacity="0.14"/>
+      <polygon points="165,-15 0,65 0,165 165,85" fill="#17171d" stroke="#ff5722" stroke-opacity="0.45"/>
+    </g>
+    <g transform="translate(-30 140)" filter="url(#softGlow)">
+      <polygon points="0,-70 120,-10 0,50 -120,-10" fill="#1e1e26" stroke="#ff8a65" stroke-width="2"/>
+      <line x1="-180" y1="-10" x2="260" y2="-230" stroke="#ff5722" stroke-width="2" stroke-opacity="0.55"/>
+    </g>
+  </g>
+</svg>
