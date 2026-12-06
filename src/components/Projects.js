@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent,
+  motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent,
 } from 'framer-motion';
 import { FaCheckCircle, FaExpandAlt, FaTimes } from 'react-icons/fa';
+import useIsDesktop from '../hooks/useIsDesktop';
 
 const PROJECTS = [
   {
@@ -95,7 +96,7 @@ const PROJECTS = [
   },
 ];
 
-/* Project-Named Visual Image Slide Gallery (Auto-animating Ken Burns Slides) */
+/* Zero-lag GPU-Crossfade Image Gallery (All slide images stay pre-mounted for instant frame transition) */
 const ProjectVisualGallery = ({ project, isActive }) => {
   const [slideIdx, setSlideIdx] = useState(0);
   const slides = project.visualSlides;
@@ -112,103 +113,64 @@ const ProjectVisualGallery = ({ project, isActive }) => {
 
   return (
     <div className="rounded-2xl bg-[#0b0b0e] border border-white/[0.12] overflow-hidden shadow-2xl relative">
-      {/* Top Animated Slide Progress Bar */}
-      {isActive && (
-        <motion.div
-          key={`img-prog-${project.id}-${slideIdx}`}
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 3.4, ease: 'linear' }}
-          style={{
-            transformOrigin: 'left',
-            background: `linear-gradient(90deg, ${project.accent}, #ffffff)`,
-          }}
-          className="absolute top-0 left-0 right-0 h-[2.5px] z-30"
-        />
-      )}
-
-      {/* Main Visual Slide Viewport */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0b0b0e]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.image}
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0"
-          >
-            <motion.img
-              src={current.image}
-              alt={`${project.title} — ${current.title}`}
-              initial={{ scale: 1.09, x: -8 }}
-              animate={{ scale: 1.0, x: 0 }}
-              transition={{ duration: 3.4, ease: 'easeOut' }}
-              className="w-full h-full object-cover object-center block"
-            />
-            {/* Animated Light Sheen Sweep */}
-            <motion.div
-              key={`sheen-${current.image}`}
-              initial={{ x: '-120%', opacity: 0.45 }}
-              animate={{ x: '160%', opacity: 0 }}
-              transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-20deg] pointer-events-none"
-            />
+        {slides.map((s, idx) => {
+          const active = idx === slideIdx;
+          return (
             <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(to top, rgba(11,11,14,0.95) 0%, rgba(11,11,14,0.35) 45%, rgba(11,11,14,0.12) 100%)',
-              }}
-            />
-          </motion.div>
-        </AnimatePresence>
+              key={s.image}
+              className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+                active ? 'opacity-100 z-10' : 'opacity-0 z-0'
+              }`}
+            >
+              <img
+                src={s.image}
+                alt={`${project.title} — ${s.title}`}
+                decoding="async"
+                className={`w-full h-full object-cover object-center block transition-transform duration-[3200ms] ease-out ${
+                  active ? 'scale-100' : 'scale-105'
+                }`}
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(to top, rgba(11,11,14,0.95) 0%, rgba(11,11,14,0.3) 45%, rgba(11,11,14,0.1) 100%)',
+                }}
+              />
+            </div>
+          );
+        })}
 
-        {/* Top Badge Overlay */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-20">
           <span
-            className="mono text-[10px] font-bold px-2.5 py-1 rounded-md bg-[#0d0d0f]/85 backdrop-blur-md border border-white/15 uppercase tracking-wider"
+            className="mono text-[10px] font-bold px-2.5 py-1 rounded-md bg-[#0d0d0f]/90 border border-white/15 uppercase tracking-wider"
             style={{ color: project.accent }}
           >
             {current.tag}
           </span>
-          <span className="mono text-[10px] px-2.5 py-1 rounded-md bg-[#0d0d0f]/85 backdrop-blur-md border border-white/10 text-zinc-200">
+          <span className="mono text-[10px] px-2.5 py-1 rounded-md bg-[#0d0d0f]/90 border border-white/10 text-zinc-200">
             0{slideIdx + 1} / 0{slides.length}
           </span>
         </div>
 
-        {/* Bottom Caption Overlay */}
         <div className="absolute bottom-3 left-3 right-3 z-20">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.title}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.3 }}
-              className="p-3 rounded-xl bg-[#0d0d0f]/85 border border-white/10 backdrop-blur-md"
-            >
-              <p className="font-display text-sm font-bold text-white leading-tight">
-                {current.title}
-              </p>
-              <p className="text-[11px] text-zinc-300 mt-0.5">{current.caption}</p>
-            </motion.div>
-          </AnimatePresence>
+          <div className="p-3 rounded-xl bg-[#0d0d0f]/90 border border-white/10 transition-all duration-300">
+            <p className="font-display text-sm font-bold text-white leading-tight">{current.title}</p>
+            <p className="text-[11px] text-zinc-300 mt-0.5">{current.caption}</p>
+          </div>
         </div>
       </div>
 
-      {/* Bottom Thumbnail Progress Strip */}
       <div className="p-2.5 bg-[#121216] border-t border-white/[0.07] grid grid-cols-3 gap-2">
         {slides.map((s, idx) => (
           <div
             key={s.image}
-            className={`relative h-10 rounded-lg overflow-hidden border transition-all ${
-              idx === slideIdx
-                ? 'border-[#ff5722] opacity-100 scale-[1.02]'
-                : 'border-white/10 opacity-45'
+            className={`relative h-10 rounded-lg overflow-hidden border transition-all duration-300 ${
+              idx === slideIdx ? 'border-[#ff5722] opacity-100' : 'border-white/10 opacity-45'
             }`}
           >
-            <img src={s.image} alt="" className="w-full h-full object-cover" />
+            <img src={s.image} alt="" decoding="async" className="w-full h-full object-cover" />
           </div>
         ))}
       </div>
@@ -216,203 +178,228 @@ const ProjectVisualGallery = ({ project, isActive }) => {
   );
 };
 
-const ScrollProjectSlide = ({ proj, idx, smoothProgress, isActive, onInspect }) => {
+const ProjectSlideCardContent = ({ proj, isActive, onInspect }) => (
+  <div className="atelier-card rounded-2xl sm:rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+    <div
+      className="absolute -top-24 -right-24 w-80 h-80 rounded-full pointer-events-none opacity-20"
+      style={{
+        background: `radial-gradient(circle, ${proj.accent}, transparent 70%)`,
+      }}
+    />
+    <div
+      className="absolute top-0 left-0 right-0 h-[3px] z-20"
+      style={{ background: `linear-gradient(90deg, ${proj.accent}, transparent)` }}
+    />
+
+    <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.06fr_0.94fr] gap-6 lg:gap-8 items-center">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span
+            className="mono text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider border"
+            style={{
+              background: `${proj.accent}1a`,
+              color: proj.accent,
+              borderColor: `${proj.accent}45`,
+            }}
+          >
+            {proj.num} · {proj.headlineMetric}
+          </span>
+          <span className="mono text-[11px] text-zinc-400">{proj.period}</span>
+        </div>
+
+        <h3 className="font-display text-xl sm:text-3xl font-extrabold text-white tracking-tight">
+          {proj.title}
+        </h3>
+
+        <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">{proj.description}</p>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {proj.kpis.map((k) => (
+            <div key={k.label} className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+              <p className="font-display text-sm sm:text-base font-extrabold text-white">{k.value}</p>
+              <p className="mono text-[9px] text-zinc-400 uppercase tracking-wider mt-0.5">{k.label}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-1.5">
+          {proj.features.slice(0, 3).map((f) => (
+            <div key={f} className="flex items-start gap-2 text-xs text-zinc-200">
+              <FaCheckCircle className="mt-0.5 flex-shrink-0" style={{ color: proj.accent }} size={11} />
+              <span>{f}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.07]">
+          <div className="flex flex-wrap gap-1.5">
+            {proj.technologies.map((tech) => (
+              <span
+                key={tech}
+                className="mono text-[10px] px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-200"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onInspect(proj)}
+            data-cursor="button"
+            data-cursor-text="DETAILS"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ff5722] hover:bg-[#ff6d3d] text-white mono text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
+          >
+            <FaExpandAlt size={10} />
+            <span>Full Details</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between px-1">
+          <span className="mono text-[10px] text-zinc-400 uppercase tracking-[0.18em]">
+            {proj.title.split('(')[0].trim()} Showcase
+          </span>
+          <span className="mono text-[10px] text-[#ff784e]">Project {proj.num}</span>
+        </div>
+        <ProjectVisualGallery project={proj} isActive={isActive} />
+      </div>
+    </div>
+  </div>
+);
+
+const DesktopProjectSlide = ({ proj, idx, scrollYProgress, isActive, onInspect }) => {
   const center = PROJECTS.length > 1 ? idx / (PROJECTS.length - 1) : 0;
   const scale = useTransform(
-    smoothProgress,
+    scrollYProgress,
     [Math.max(0, center - 0.5), center, Math.min(1, center + 0.5)],
-    [0.94, 1, 0.94]
-  );
-  const opacity = useTransform(
-    smoothProgress,
-    [Math.max(0, center - 0.6), center, Math.min(1, center + 0.6)],
-    [0.6, 1, 0.6]
+    [0.95, 1, 0.95]
   );
 
   return (
     <div style={{ width: `${100 / PROJECTS.length}%` }} className="px-2 sm:px-4 flex-shrink-0">
-      <motion.div
-        style={{ scale, opacity }}
-        className="atelier-card rounded-2xl sm:rounded-3xl p-5 sm:p-7 relative overflow-hidden"
-      >
-        <motion.div
-          animate={{ opacity: [0.18, 0.32, 0.18] }}
-          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -top-24 -right-24 w-96 h-96 rounded-full pointer-events-none blur-[90px]"
-          style={{ background: proj.accent }}
-        />
-        <div
-          className="absolute top-0 left-0 right-0 h-[3px] z-20"
-          style={{ background: `linear-gradient(90deg, ${proj.accent}, transparent)` }}
-        />
-
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.06fr_0.94fr] gap-6 lg:gap-8 items-center">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className="mono text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider border"
-                style={{
-                  background: `${proj.accent}1a`,
-                  color: proj.accent,
-                  borderColor: `${proj.accent}45`,
-                }}
-              >
-                {proj.num} · {proj.headlineMetric}
-              </span>
-              <span className="mono text-[11px] text-zinc-400">{proj.period}</span>
-            </div>
-
-            <h3 className="font-display text-xl sm:text-3xl font-extrabold text-white tracking-tight">
-              {proj.title}
-            </h3>
-
-            <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">
-              {proj.description}
-            </p>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {proj.kpis.map((k) => (
-                <div key={k.label} className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
-                  <p className="font-display text-sm sm:text-base font-extrabold text-white">{k.value}</p>
-                  <p className="mono text-[9px] text-zinc-400 uppercase tracking-wider mt-0.5">{k.label}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="space-y-1.5">
-              {proj.features.slice(0, 3).map((f) => (
-                <div key={f} className="flex items-start gap-2 text-xs text-zinc-200">
-                  <FaCheckCircle className="mt-0.5 flex-shrink-0" style={{ color: proj.accent }} size={11} />
-                  <span>{f}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.07]">
-              <div className="flex flex-wrap gap-1.5">
-                {proj.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="mono text-[10px] px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-200"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onInspect(proj)}
-                data-cursor="button"
-                data-cursor-text="DETAILS"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ff5722] hover:bg-[#ff6d3d] text-white mono text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors"
-              >
-                <FaExpandAlt size={10} />
-                <span>Full Details</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-1">
-              <span className="mono text-[10px] text-zinc-400 uppercase tracking-[0.18em]">
-                {proj.title.split('(')[0].trim()} Showcase
-              </span>
-              <span className="mono text-[10px] text-[#ff784e]">Project {proj.num}</span>
-            </div>
-            <ProjectVisualGallery project={proj} isActive={isActive} />
-          </div>
-        </div>
+      <motion.div style={{ scale }} className="will-change-transform">
+        <ProjectSlideCardContent proj={proj} isActive={isActive} onInspect={onInspect} />
       </motion.div>
     </div>
   );
 };
 
 const Projects = () => {
+  const isDesktop = useIsDesktop();
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 26, mass: 0.45 });
 
-  const trackX = useTransform(smoothProgress, [0.08, 0.92], ['0%', '-50%']);
-  const progressBarWidth = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
+  // Direct GPU scroll-linked transform (no heavy spring fighting trackpad velocity)
+  const trackX = useTransform(scrollYProgress, [0.06, 0.94], ['0%', '-50%']);
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [modalProject, setModalProject] = useState(null);
 
-  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (!isDesktop) return;
     const idx = latest < 0.5 ? 0 : 1;
     if (idx !== activeIdx) setActiveIdx(idx);
   });
 
   return (
-    <section id="projects" ref={sectionRef} className="relative h-[260vh] bg-[#0d0d0f]">
+    <section
+      id="projects"
+      ref={sectionRef}
+      className={`relative bg-[#0d0d0f] ${isDesktop ? 'h-[220vh]' : 'py-16'}`}
+    >
       <div className="section-divider" />
 
-      <div className="sticky top-0 min-h-screen lg:h-screen flex flex-col justify-center overflow-hidden pt-20 pb-4">
-        <motion.div
-          animate={{ opacity: [0.16, 0.28, 0.16], scale: [1, 1.08, 1] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-1/4 right-1/4 w-[560px] h-[560px] rounded-full pointer-events-none blur-[120px]"
-          style={{ background: PROJECTS[activeIdx].accent }}
-        />
+      <div
+        className={
+          isDesktop
+            ? 'sticky top-0 h-screen flex flex-col justify-center overflow-hidden pt-20 pb-4'
+            : 'relative pt-8'
+        }
+      >
         <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 md:px-12 space-y-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <p className="mono text-[11px] text-[#ff5722] tracking-[0.24em] uppercase mb-1.5 font-bold flex items-center gap-2">
                 <span className="w-2 h-2 bg-[#ff5722] inline-block" />
-                <span>04 — PROJECTS (SCROLL HORIZONTAL SHOWCASE)</span>
+                <span>04 — PROJECTS (INTERACTIVE SHOWCASE)</span>
               </p>
               <h2 className="font-poster uppercase text-3xl sm:text-5xl md:text-[3.4rem] tracking-tight text-white leading-[0.95]">
                 FEATURED SYSTEMS <span className="text-zinc-500">& PROJECTS</span>
               </h2>
             </div>
 
-            <div className="w-44 sm:w-56 space-y-1.5">
-              <div className="flex justify-between mono text-[10px] text-zinc-400">
-                <span>SCROLL TO SLIDE →</span>
-                <span className="text-white font-bold">
-                  0{activeIdx + 1} / 0{PROJECTS.length}
-                </span>
+            {isDesktop ? (
+              <div className="w-44 sm:w-56 space-y-1.5">
+                <div className="flex justify-between mono text-[10px] text-zinc-400">
+                  <span>SCROLL TO SLIDE →</span>
+                  <span className="text-white font-bold">
+                    0{activeIdx + 1} / 0{PROJECTS.length}
+                  </span>
+                </div>
+                <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
+                  <motion.div
+                    style={{ scaleX: scrollYProgress, transformOrigin: 'left' }}
+                    className="h-full w-full bg-[#ff5722] will-change-transform"
+                  />
+                </div>
               </div>
-              <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
-                <motion.div style={{ width: progressBarWidth }} className="h-full bg-[#ff5722]" />
-              </div>
-            </div>
+            ) : (
+              <span className="mono text-[10px] text-zinc-400 uppercase tracking-wider">
+                Swipe projects →
+              </span>
+            )}
           </div>
 
-          <div className="overflow-hidden -mx-2 sm:-mx-4">
-            <motion.div style={{ width: '200%', x: trackX }} className="flex items-center">
-              {PROJECTS.map((proj, idx) => (
-                <ScrollProjectSlide
-                  key={proj.id}
-                  proj={proj}
-                  idx={idx}
-                  smoothProgress={smoothProgress}
-                  isActive={activeIdx === idx}
-                  onInspect={setModalProject}
-                />
-              ))}
-            </motion.div>
-          </div>
-
-          <div className="flex items-center justify-between pt-1">
-            <div className="flex items-center gap-2">
-              {PROJECTS.map((p, idx) => (
-                <span
-                  key={p.id}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    idx === activeIdx ? 'w-10 bg-[#ff5722]' : 'w-3 bg-white/20'
-                  }`}
-                />
+          {isDesktop ? (
+            <div className="overflow-hidden -mx-2 sm:-mx-4">
+              <motion.div
+                style={{ width: '200%', x: trackX }}
+                className="flex items-center will-change-transform"
+              >
+                {PROJECTS.map((proj, idx) => (
+                  <DesktopProjectSlide
+                    key={proj.id}
+                    proj={proj}
+                    idx={idx}
+                    scrollYProgress={scrollYProgress}
+                    isActive={activeIdx === idx}
+                    onInspect={setModalProject}
+                  />
+                ))}
+              </motion.div>
+            </div>
+          ) : (
+            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 -mx-5 px-5">
+              {PROJECTS.map((proj) => (
+                <div key={proj.id} className="snap-center flex-shrink-0 w-[90vw] sm:w-[82vw]">
+                  <ProjectSlideCardContent proj={proj} isActive={true} onInspect={setModalProject} />
+                </div>
               ))}
             </div>
-            <span className="mono text-[10px] text-zinc-400 uppercase tracking-widest">
-              {PROJECTS[activeIdx].num} · {PROJECTS[activeIdx].title}
-            </span>
-          </div>
+          )}
+
+          {isDesktop && (
+            <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center gap-2">
+                {PROJECTS.map((p, idx) => (
+                  <span
+                    key={p.id}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      idx === activeIdx ? 'w-10 bg-[#ff5722]' : 'w-3 bg-white/20'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="mono text-[10px] text-zinc-400 uppercase tracking-widest">
+                {PROJECTS[activeIdx].num} · {PROJECTS[activeIdx].title}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -423,13 +410,13 @@ const Projects = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setModalProject(null)}
-            className="fixed inset-0 z-[9995] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[9995] bg-black/80 flex items-center justify-center p-4"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              initial={{ opacity: 0, scale: 0.95, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 18 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0, scale: 0.95, y: 14 }}
+              transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-2xl rounded-3xl atelier-card p-6 sm:p-8 relative max-h-[85vh] overflow-y-auto"
             >

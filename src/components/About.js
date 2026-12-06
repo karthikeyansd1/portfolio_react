@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
 import {
-  motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent,
+  motion, AnimatePresence, useScroll, useMotionValueEvent,
 } from 'framer-motion';
 import {
   FaCopy, FaCheck, FaDownload, FaGraduationCap, FaAward, FaCode, FaBolt,
 } from 'react-icons/fa';
+import useIsDesktop from '../hooks/useIsDesktop';
 
 const STORY_SLIDES = [
   {
@@ -110,25 +111,54 @@ const yamlImpact = `verified_resume_highlights:
   payments_and_auth: "Stripe (-15% errors) & JWT (-90% unauthorized risk)"
   reliability: "30+ bugs resolved (-40% prod issues) · 99% uptime"`;
 
+const SlideCardContent = ({ slide }) => (
+  <div className="space-y-4">
+    <div>
+      <span className="mono text-[10px] tracking-[0.2em] uppercase font-bold text-[#ff784e]">
+        {slide.num} {'//'} {slide.eyebrow}
+      </span>
+      <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white mt-1 tracking-tight">
+        {slide.title}
+      </h3>
+    </div>
+
+    <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">{slide.body}</p>
+
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+      {slide.cards.map((item) => {
+        const Icon = item.icon;
+        return (
+          <div
+            key={item.title}
+            className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08]"
+          >
+            <div className="flex items-center gap-2 mb-1.5">
+              <Icon style={{ color: item.accent, fontSize: 13 }} />
+              <h4 className="text-white text-xs font-bold">{item.title}</h4>
+            </div>
+            <p className="text-zinc-400 text-[11px] leading-relaxed">{item.desc}</p>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
 const About = () => {
+  const isDesktop = useIsDesktop();
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, mass: 0.4 });
-  const progressBarWidth = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
 
   const [slideIdx, setSlideIdx] = useState(0);
-  const [direction, setDirection] = useState(1);
   const [copied, setCopied] = useState(false);
 
-  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (!isDesktop) return;
     const next = latest < 0.34 ? 0 : latest < 0.68 ? 1 : 2;
-    if (next !== slideIdx) {
-      setDirection(next > slideIdx ? 1 : -1);
-      setSlideIdx(next);
-    }
+    if (next !== slideIdx) setSlideIdx(next);
   });
 
   const currentSlide = STORY_SLIDES[slideIdx];
@@ -141,31 +171,47 @@ const About = () => {
   };
 
   return (
-    <section id="about" ref={sectionRef} className="relative h-[280vh] bg-[#0d0d0f]">
+    <section
+      id="about"
+      ref={sectionRef}
+      className={`relative bg-[#0d0d0f] ${isDesktop ? 'h-[240vh]' : 'py-16'}`}
+    >
       <div className="section-divider" />
 
-      <div className="sticky top-0 min-h-screen lg:h-screen flex flex-col justify-center overflow-hidden pt-20 pb-4">
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={currentSlide.id}
-            src={currentSlide.bgImage}
-            alt=""
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 1.03 }}
-            animate={{ opacity: 0.2, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.65 }}
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-          />
-        </AnimatePresence>
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(circle at 60% 50%, transparent 10%, rgba(13,13,15,0.92) 78%)',
-          }}
-        />
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 md:px-12 space-y-4 sm:space-y-5">
+      <div
+        className={
+          isDesktop
+            ? 'sticky top-0 h-screen flex flex-col justify-center overflow-hidden pt-20 pb-4'
+            : 'relative pt-8'
+        }
+      >
+        {/* Pre-mounted GPU cross-fade images (Zero decode stutter on scroll) */}
+        {isDesktop && (
+          <div className="absolute inset-0 pointer-events-none">
+            {STORY_SLIDES.map((s, idx) => (
+              <img
+                key={s.id}
+                src={s.bgImage}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                  idx === slideIdx ? 'opacity-15' : 'opacity-0'
+                }`}
+              />
+            ))}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(circle at 60% 50%, transparent 10%, rgba(13,13,15,0.94) 78%)',
+              }}
+            />
+          </div>
+        )}
+
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 md:px-12 space-y-5">
+          {/* Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <p className="mono text-[11px] text-[#ff5722] tracking-[0.24em] uppercase mb-1.5 font-bold flex items-center gap-2">
@@ -178,20 +224,26 @@ const About = () => {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-36 sm:w-48 space-y-1.5">
-                <div className="flex justify-between mono text-[10px] text-zinc-400">
-                  <span>SCROLL PROGRESS</span>
-                  <span className="text-white font-bold">
-                    {currentSlide.num} / 0{STORY_SLIDES.length}
-                  </span>
+              {isDesktop ? (
+                <div className="w-44 space-y-1.5">
+                  <div className="flex justify-between mono text-[10px] text-zinc-400">
+                    <span>SCROLL PROGRESS</span>
+                    <span className="text-white font-bold">
+                      {currentSlide.num} / 0{STORY_SLIDES.length}
+                    </span>
+                  </div>
+                  <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
+                    <motion.div
+                      style={{ scaleX: scrollYProgress, transformOrigin: 'left' }}
+                      className="h-full w-full bg-[#ff5722] will-change-transform"
+                    />
+                  </div>
                 </div>
-                <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
-                  <motion.div
-                    style={{ width: progressBarWidth }}
-                    className="h-full bg-[#ff5722]"
-                  />
-                </div>
-              </div>
+              ) : (
+                <span className="mono text-[10px] text-zinc-400 uppercase tracking-wider">
+                  Swipe cards →
+                </span>
+              )}
 
               <a
                 href="/resume.pdf"
@@ -207,98 +259,94 @@ const About = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-6 lg:gap-8 items-stretch">
-            {/* LEFT: Scroll-Driven Story Slide Card */}
-            <div className="atelier-card rounded-2xl p-5 sm:p-7 relative overflow-hidden flex flex-col justify-between min-h-[360px] sm:min-h-[380px]">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={currentSlide.bgImage}
-                  src={currentSlide.bgImage}
-                  alt=""
-                  aria-hidden="true"
-                  initial={{ opacity: 0, scale: 1.08 }}
-                  animate={{ opacity: 0.48, scale: 1.02 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+            {/* LEFT: Desktop GPU-Crossfade Story Stage OR Mobile Native Touch Snap-Carousel */}
+            {isDesktop ? (
+              <div className="atelier-card rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between min-h-[370px]">
+                {STORY_SLIDES.map((s, idx) => (
+                  <img
+                    key={s.id}
+                    src={s.bgImage}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                    className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-all duration-500 ${
+                      idx === slideIdx ? 'opacity-45 scale-100' : 'opacity-0 scale-105'
+                    }`}
+                  />
+                ))}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, rgba(13,13,16,0.92) 0%, rgba(13,13,16,0.8) 55%, rgba(13,13,16,0.62) 100%)',
+                  }}
                 />
-              </AnimatePresence>
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(135deg, rgba(13,13,16,0.92) 0%, rgba(13,13,16,0.78) 55%, rgba(13,13,16,0.58) 100%)',
-                }}
-              />
-              <div
-                className="absolute top-0 left-0 right-0 h-[2.5px] z-20"
-                style={{ background: `linear-gradient(90deg, ${currentSlide.accent}, transparent)` }}
-              />
+                <div
+                  className="absolute top-0 left-0 right-0 h-[2.5px] z-20"
+                  style={{ background: `linear-gradient(90deg, ${currentSlide.accent}, transparent)` }}
+                />
 
-              <div className="relative z-10 flex items-center justify-between border-b border-white/[0.07] pb-3.5 mb-4">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {STORY_SLIDES.map((s, idx) => (
-                    <span
-                      key={s.id}
-                      className={`mono text-[10px] px-2.5 py-1 rounded-md transition-all ${
-                        idx === slideIdx
-                          ? 'bg-[#ff5722] text-white font-bold'
-                          : 'bg-white/[0.04] text-zinc-500'
-                      }`}
-                    >
-                      {s.num} {s.tab}
-                    </span>
-                  ))}
+                <div className="relative z-10 flex items-center justify-between border-b border-white/[0.07] pb-3.5 mb-4">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {STORY_SLIDES.map((s, idx) => (
+                      <span
+                        key={s.id}
+                        className={`mono text-[10px] px-2.5 py-1 rounded-md transition-colors ${
+                          idx === slideIdx
+                            ? 'bg-[#ff5722] text-white font-bold'
+                            : 'bg-white/[0.04] text-zinc-500'
+                        }`}
+                      >
+                        {s.num} {s.tab}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="mono text-[10px] text-zinc-500">Scroll ↓</span>
                 </div>
-                <span className="mono text-[10px] text-zinc-500 hidden sm:inline">Scroll ↓</span>
+
+                <div className="relative z-10 my-auto">
+                  <AnimatePresence mode="sync" initial={false}>
+                    <motion.div
+                      key={currentSlide.id}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, position: 'absolute', inset: 0 }}
+                      transition={{ duration: 0.28, ease: 'easeOut' }}
+                    >
+                      <SlideCardContent slide={currentSlide} />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
               </div>
-
-              <AnimatePresence mode="wait" custom={direction}>
-                <motion.div
-                  key={currentSlide.id}
-                  custom={direction}
-                  initial={{ opacity: 0, y: direction * 28, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: direction * -28, scale: 0.98 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative z-10 space-y-4 my-auto"
-                >
-                  <div>
-                    <span className="mono text-[10px] tracking-[0.2em] uppercase font-bold text-[#ff784e]">
-                      {currentSlide.num} {'//'} {currentSlide.eyebrow}
-                    </span>
-                    <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white mt-1 tracking-tight">
-                      {currentSlide.title}
-                    </h3>
+            ) : (
+              <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 -mx-5 px-5">
+                {STORY_SLIDES.map((slide) => (
+                  <div
+                    key={slide.id}
+                    className="snap-center flex-shrink-0 w-[88vw] sm:w-[75vw] atelier-card rounded-2xl p-5 relative overflow-hidden"
+                  >
+                    <img
+                      src={slide.bgImage}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none"
+                    />
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          'linear-gradient(135deg, rgba(13,13,16,0.93) 0%, rgba(13,13,16,0.82) 100%)',
+                      }}
+                    />
+                    <div className="relative z-10">
+                      <SlideCardContent slide={slide} />
+                    </div>
                   </div>
-
-                  <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">
-                    {currentSlide.body}
-                  </p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    {currentSlide.cards.map((item, cIdx) => {
-                      const Icon = item.icon;
-                      return (
-                        <motion.div
-                          key={item.title}
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.1 + cIdx * 0.08, duration: 0.35 }}
-                          whileHover={{ y: -3, borderColor: 'rgba(255, 87, 34, 0.45)' }}
-                          className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.08] transition-colors"
-                        >
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <Icon style={{ color: item.accent, fontSize: 13 }} />
-                            <h4 className="text-white text-xs font-bold">{item.title}</h4>
-                          </div>
-                          <p className="text-zinc-400 text-[11px] leading-relaxed">{item.desc}</p>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                ))}
+              </div>
+            )}
 
             {/* RIGHT: Resume JSON/YAML Spec + Exact Resume Technical List */}
             <div className="flex flex-col justify-between gap-4">
@@ -335,34 +383,25 @@ const About = () => {
                 </div>
 
                 <div className="p-4 sm:p-5 mono text-[11px] sm:text-xs leading-relaxed overflow-x-auto text-zinc-300 flex-1 flex items-center">
-                  <AnimatePresence mode="wait">
-                    <motion.pre
-                      key={showYaml ? 'yaml' : 'json'}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.25 }}
-                      className="w-full"
-                    >
-                      {showYaml ? (
-                        <code
-                          dangerouslySetInnerHTML={{
-                            __html: yamlImpact
-                              .replace(/^(\s*[a-zA-Z0-9_]+):/gm, '<span class="code-keyword">$1</span>:')
-                              .replace(/"(.*?)"/g, '<span class="code-string">"$1"</span>'),
-                          }}
-                        />
-                      ) : (
-                        <code
-                          dangerouslySetInnerHTML={{
-                            __html: jsonProfile
-                              .replace(/"(.*?)":/g, '<span class="code-keyword">"$1"</span>:')
-                              .replace(/: "(.*?)"/g, ': <span class="code-string">"$1"</span>'),
-                          }}
-                        />
-                      )}
-                    </motion.pre>
-                  </AnimatePresence>
+                  <pre className="w-full">
+                    {showYaml ? (
+                      <code
+                        dangerouslySetInnerHTML={{
+                          __html: yamlImpact
+                            .replace(/^(\s*[a-zA-Z0-9_]+):/gm, '<span class="code-keyword">$1</span>:')
+                            .replace(/"(.*?)"/g, '<span class="code-string">"$1"</span>'),
+                        }}
+                      />
+                    ) : (
+                      <code
+                        dangerouslySetInnerHTML={{
+                          __html: jsonProfile
+                            .replace(/"(.*?)":/g, '<span class="code-keyword">"$1"</span>:')
+                            .replace(/: "(.*?)"/g, ': <span class="code-string">"$1"</span>'),
+                        }}
+                      />
+                    )}
+                  </pre>
                 </div>
               </div>
 

@@ -9,10 +9,10 @@ const Hero = () => {
     offset: ['start start', 'end start'],
   });
 
-  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
-  const haloRotate = useTransform(scrollYProgress, [0, 1], [0, 45]);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
+  const haloRotate = useTransform(scrollYProgress, [0, 1], [0, 40]);
   const nameX = useTransform(scrollYProgress, [0, 1], ['0%', '-3%']);
-  const stampRotate = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const stampRotate = useTransform(scrollYProgress, [0, 1], [0, 75]);
 
   return (
     <section
@@ -20,22 +20,23 @@ const Hero = () => {
       ref={heroRef}
       className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#0d0d0f] pt-20 sm:pt-24 pb-5"
     >
-      {/* Subtle Ambient Vermilion Glow behind Portrait */}
+      {/* Pure Radial Glow (Zero CSS filter: blur overhead) */}
       <div
-        className="absolute top-10 right-4 w-[540px] h-[540px] rounded-full pointer-events-none blur-[120px] opacity-30"
+        className="absolute -top-10 right-0 w-[620px] h-[620px] pointer-events-none"
         style={{
-          background: 'radial-gradient(circle, rgba(255, 87, 34, 0.4), transparent 70%)',
+          background:
+            'radial-gradient(circle at 65% 42%, rgba(255, 87, 34, 0.16) 0%, rgba(255, 87, 34, 0.04) 45%, transparent 72%)',
         }}
       />
 
       {/* MAIN 2-COLUMN EDITORIAL GRID */}
       <div className="relative z-20 max-w-7xl w-full mx-auto px-5 sm:px-8 md:px-12 my-auto py-4 grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] items-center gap-8 lg:gap-10">
-        {/* LEFT: Stacked Poster Typography + Bio + CTAs */}
+        {/* LEFT */}
         <div className="space-y-4 sm:space-y-5 z-20">
           <motion.div
-            initial={{ opacity: 0, x: -16 }}
+            initial={{ opacity: 0, x: -14 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.55 }}
+            transition={{ duration: 0.45 }}
             className="inline-flex items-center gap-2.5"
           >
             <span className="w-2.5 h-2.5 bg-[#ff5722] inline-block" />
@@ -45,9 +46,9 @@ const Hero = () => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
             className="font-poster uppercase leading-[0.94] tracking-tight text-[2.5rem] sm:text-[3.5rem] md:text-[4rem] xl:text-[4.45rem] select-none"
           >
             <div>
@@ -59,9 +60,9 @@ const Hero = () => {
           </motion.div>
 
           <motion.p
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.18 }}
+            transition={{ duration: 0.5, delay: 0.12 }}
             className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-lg"
           >
             Full Stack Developer with approximately{' '}
@@ -73,9 +74,9 @@ const Hero = () => {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.25 }}
+            transition={{ duration: 0.5, delay: 0.18 }}
             className="flex flex-wrap items-center gap-3 pt-1"
           >
             <a
@@ -122,57 +123,49 @@ const Hero = () => {
           </motion.div>
         </div>
 
-        {/* RIGHT: Harmonized Concentric Circular Studio Portal */}
+        {/* RIGHT: GPU-Friendly Concentric Circular Studio Portal */}
         <div className="relative flex items-center justify-center lg:justify-end">
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-[270px] h-[270px] sm:w-[330px] sm:h-[330px] lg:w-[360px] lg:h-[360px] flex items-center justify-center"
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="relative w-[265px] h-[265px] sm:w-[325px] sm:h-[325px] lg:w-[355px] lg:h-[355px] flex items-center justify-center"
           >
-            {/* Outer Rotating Orbital Tick Ring */}
+            {/* Outer Scroll-Linked Dashed Ring */}
             <motion.div
               style={{ rotate: haloRotate }}
-              className="absolute inset-0 pointer-events-none"
-            >
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 32, repeat: Infinity, ease: 'linear' }}
-                className="w-full h-full rounded-full border border-dashed border-[#ff5722]/45"
-              />
-            </motion.div>
+              className="absolute inset-0 rounded-full border border-dashed border-[#ff5722]/45 pointer-events-none will-change-transform"
+            />
 
-            {/* Concentric Vermilion Sun Aura Ring */}
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+            {/* Static Concentric Vermilion Sun Aura Ring */}
+            <div
               className="absolute inset-3 rounded-full pointer-events-none"
               style={{
                 background:
                   'conic-gradient(from 210deg, #ff5722, #ff8a65, rgba(255,87,34,0.18), #ff5722)',
                 padding: '2.5px',
-                boxShadow: '0 0 65px rgba(255, 87, 34, 0.32)',
               }}
             >
               <div className="w-full h-full rounded-full bg-[#0d0d0f]" />
-            </motion.div>
+            </div>
 
-            {/* Clean Concentric Circular Portrait Frame (Matches Circle Geometry) */}
+            {/* Circular Portrait Frame */}
             <motion.div
               style={{ scale: portraitScale }}
-              className="relative z-10 w-[230px] h-[230px] sm:w-[285px] sm:h-[285px] lg:w-[312px] lg:h-[312px] rounded-full overflow-hidden border border-white/15 bg-[#121216] shadow-2xl"
+              className="relative z-10 w-[225px] h-[225px] sm:w-[280px] sm:h-[280px] lg:w-[308px] lg:h-[308px] rounded-full overflow-hidden border border-white/15 bg-[#121216] shadow-2xl will-change-transform"
               data-cursor="3d"
               data-cursor-text="KARTHIK"
             >
               <img
                 src="/mypic.jpg"
                 alt="Karthikeyan S - Full Stack Developer"
+                loading="eager"
+                decoding="async"
                 className="w-full h-full object-cover object-top block"
                 style={{
                   filter: 'contrast(1.06) saturate(0.84) sepia(0.14) brightness(0.93)',
                 }}
               />
-              {/* Soft Inner Editorial Vignette blending outer backdrop tones cleanly into #0d0d0f */}
               <div
                 className="absolute inset-0 rounded-full pointer-events-none"
                 style={{
@@ -182,17 +175,15 @@ const Hero = () => {
               />
             </motion.div>
 
-            {/* Floating Circular "HIRE ME NOW" Badge tucked cleanly on the ring perimeter */}
+            {/* Floating Circular "HIRE ME NOW" Stamp */}
             <motion.a
               href="#contact"
               style={{ rotate: stampRotate }}
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-              whileHover={{ scale: 1.08 }}
+              whileHover={{ scale: 1.07 }}
               whileTap={{ scale: 0.94 }}
               data-cursor="button"
               data-cursor-text="HIRE"
-              className="absolute bottom-2 left-0 sm:bottom-3 sm:-left-3 z-30 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#ff5722] hover:bg-[#ff6d3d] shadow-[0_12px_32px_rgba(255,87,34,0.45)] flex flex-col items-center justify-center text-center text-white cursor-pointer transition-colors border-[3px] border-[#0d0d0f]"
+              className="absolute bottom-2 left-0 sm:bottom-3 sm:-left-3 z-30 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#ff5722] hover:bg-[#ff6d3d] shadow-xl flex flex-col items-center justify-center text-center text-white cursor-pointer transition-colors border-[3px] border-[#0d0d0f] will-change-transform"
             >
               <span className="mono text-[8px] sm:text-[9px] font-extrabold tracking-[0.14em] uppercase leading-tight px-2">
                 HIRE ME NOW
@@ -207,10 +198,10 @@ const Hero = () => {
       <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 md:px-12 mt-2 sm:mt-4 pointer-events-none select-none overflow-hidden">
         <motion.div
           style={{ x: nameX }}
-          initial={{ y: 30, opacity: 0 }}
+          initial={{ y: 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.75, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="flex items-end justify-between gap-4 border-t border-b border-white/[0.08] py-2.5 sm:py-3"
+          transition={{ duration: 0.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="flex items-end justify-between gap-4 border-t border-b border-white/[0.08] py-2.5 sm:py-3 will-change-transform"
         >
           <h1 className="font-poster uppercase text-white leading-[0.86] tracking-tight text-[11.5vw] sm:text-[9vw] lg:text-[6.8rem] xl:text-[7.6rem] whitespace-nowrap">
             KARTHIKEYAN <span className="text-[#ff5722]">S</span>

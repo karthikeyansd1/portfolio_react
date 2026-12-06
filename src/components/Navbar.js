@@ -18,36 +18,43 @@ const Navbar = ({ onOpenPalette }) => {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 36);
-      const scrollPos = window.scrollY + window.innerHeight * 0.35;
-      if (window.scrollY < 200) {
-        setActiveId('home');
-        return;
-      }
-      for (let i = navItems.length - 1; i >= 0; i--) {
-        const el = document.getElementById(navItems[i].id);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveId(navItems[i].id);
-          break;
-        }
-      }
+      const next = window.scrollY > 36;
+      setScrolled((prev) => (prev !== next ? next : prev));
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+
+    // Off-main-thread section tracking (zero offsetTop layout thrashing)
+    const sectionIds = ['home', ...navItems.map((i) => i.id)];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-40% 0px -45% 0px', threshold: 0 }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+    };
   }, []);
 
   return (
-    <motion.nav
-      initial={{ y: -50, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-[#0d0d0f]/88 backdrop-blur-xl border-b border-white/[0.07]' : 'bg-transparent'
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
+        scrolled ? 'bg-[#0d0d0f]/95 border-b border-white/[0.08]' : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-12 py-4 flex items-center justify-between">
-        {/* Brand Wordmark */}
         <a
           href="#home"
           data-cursor="button"
@@ -58,7 +65,6 @@ const Navbar = ({ onOpenPalette }) => {
           <span className="text-[#ff5722]">.</span>
         </a>
 
-        {/* Minimal Centered Editorial Links */}
         <div className="hidden md:flex items-center gap-7 lg:gap-9">
           {navItems.map((item) => {
             const isCurrent = activeId === item.id;
@@ -84,7 +90,6 @@ const Navbar = ({ onOpenPalette }) => {
           })}
         </div>
 
-        {/* Right Reference-Style Signature Button + Quick Tools */}
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -109,11 +114,8 @@ const Navbar = ({ onOpenPalette }) => {
             <span>CV</span>
           </a>
 
-          {/* Reference "Orange Square + LET'S TALK" Signature Button */}
-          <motion.a
+          <a
             href="#contact"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
             data-cursor="button"
             data-cursor-text="TALK"
             className="inline-flex items-center border border-white/[0.14] bg-[#141418] hover:border-[#ff5722] transition-colors cursor-pointer group"
@@ -124,7 +126,7 @@ const Navbar = ({ onOpenPalette }) => {
             <span className="px-3 sm:px-4 mono text-[10px] sm:text-[11px] font-bold tracking-[0.16em] text-white uppercase">
               LET'S TALK
             </span>
-          </motion.a>
+          </a>
 
           <button
             type="button"
@@ -140,10 +142,11 @@ const Navbar = ({ onOpenPalette }) => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="md:hidden mx-4 mb-4 p-3 bg-[#121216]/95 border border-white/10 backdrop-blur-xl space-y-1"
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="md:hidden mx-4 mb-4 p-3 bg-[#121216] border border-white/10 space-y-1"
           >
             {navItems.map((item) => (
               <a
@@ -158,7 +161,7 @@ const Navbar = ({ onOpenPalette }) => {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </nav>
   );
 };
 

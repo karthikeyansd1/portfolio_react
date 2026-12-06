@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
 import {
-  motion, AnimatePresence, useScroll, useSpring, useTransform, useMotionValueEvent,
+  motion, AnimatePresence, useScroll, useMotionValueEvent,
 } from 'framer-motion';
 import { FaCheckCircle } from 'react-icons/fa';
+import useIsDesktop from '../hooks/useIsDesktop';
 
 const SKILL_DOMAINS = [
   {
@@ -126,53 +127,120 @@ const SKILL_DOMAINS = [
   },
 ];
 
+const SkillDomainContent = ({ domain }) => (
+  <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-6 lg:gap-10 items-center">
+    <div className="space-y-4">
+      <div>
+        <span
+          className="mono text-[10px] tracking-[0.2em] uppercase font-bold"
+          style={{ color: domain.accent }}
+        >
+          Category {domain.num} / 0{SKILL_DOMAINS.length}
+        </span>
+        <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white mt-1">
+          {domain.label}
+        </h3>
+        <p className="text-zinc-300 text-xs sm:text-sm mt-1.5 leading-relaxed">
+          {domain.description}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+        {domain.verifiedMetrics.map((m) => (
+          <div key={m.label} className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <p className="font-display text-base font-extrabold text-white">{m.value}</p>
+            <p className="mono text-[9px] text-zinc-400 uppercase mt-0.5">{m.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="space-y-4">
+      {domain.groups.map((grp) => (
+        <div
+          key={grp.heading}
+          className="p-4 rounded-2xl bg-[#0b0b0e] border border-white/[0.08] space-y-3"
+        >
+          <p
+            className="mono text-[10px] uppercase tracking-[0.18em] font-bold"
+            style={{ color: domain.accent }}
+          >
+            {grp.heading}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {grp.items.map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] mono text-xs text-zinc-100"
+              >
+                <FaCheckCircle style={{ color: domain.accent }} size={10} />
+                <span>{item}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 const Skills = () => {
+  const isDesktop = useIsDesktop();
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, mass: 0.4 });
-  const progressWidth = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
 
   const [domainIdx, setDomainIdx] = useState(0);
-  const [direction, setDirection] = useState(1);
 
-  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (!isDesktop) return;
     const idx = Math.min(SKILL_DOMAINS.length - 1, Math.floor(latest * SKILL_DOMAINS.length));
-    if (idx !== domainIdx) {
-      setDirection(idx > domainIdx ? 1 : -1);
-      setDomainIdx(idx);
-    }
+    if (idx !== domainIdx) setDomainIdx(idx);
   });
 
   const currentDomain = SKILL_DOMAINS[domainIdx];
 
   return (
-    <section id="skills" ref={sectionRef} className="relative h-[320vh] bg-[#0d0d0f]">
+    <section
+      id="skills"
+      ref={sectionRef}
+      className={`relative bg-[#0d0d0f] ${isDesktop ? 'h-[250vh]' : 'py-16'}`}
+    >
       <div className="section-divider" />
 
-      <div className="sticky top-0 min-h-screen lg:h-screen flex flex-col justify-center overflow-hidden pt-20 pb-4">
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={currentDomain.id}
-            src={currentDomain.bgImage}
-            alt=""
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 0.2, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6 }}
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-          />
-        </AnimatePresence>
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(circle at 65% 50%, transparent 10%, rgba(13,13,15,0.92) 78%)',
-          }}
-        />
+      <div
+        className={
+          isDesktop
+            ? 'sticky top-0 h-screen flex flex-col justify-center overflow-hidden pt-20 pb-4'
+            : 'relative pt-8'
+        }
+      >
+        {isDesktop && (
+          <div className="absolute inset-0 pointer-events-none">
+            {SKILL_DOMAINS.map((dom, idx) => (
+              <img
+                key={dom.id}
+                src={dom.bgImage}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                  idx === domainIdx ? 'opacity-15' : 'opacity-0'
+                }`}
+              />
+            ))}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(circle at 65% 50%, transparent 10%, rgba(13,13,15,0.94) 78%)',
+              }}
+            />
+          </div>
+        )}
+
         <div className="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 md:px-12 space-y-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
@@ -185,143 +253,120 @@ const Skills = () => {
               </h2>
             </div>
 
-            <div className="w-40 sm:w-52 space-y-1.5">
-              <div className="flex justify-between mono text-[10px] text-zinc-400">
-                <span>SCROLL CATEGORIES</span>
-                <span className="text-white font-bold">
-                  0{domainIdx + 1} / 0{SKILL_DOMAINS.length}
-                </span>
+            {isDesktop ? (
+              <div className="w-40 sm:w-52 space-y-1.5">
+                <div className="flex justify-between mono text-[10px] text-zinc-400">
+                  <span>SCROLL CATEGORIES</span>
+                  <span className="text-white font-bold">
+                    0{domainIdx + 1} / 0{SKILL_DOMAINS.length}
+                  </span>
+                </div>
+                <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
+                  <motion.div
+                    style={{ scaleX: scrollYProgress, transformOrigin: 'left' }}
+                    className="h-full w-full bg-[#ff5722] will-change-transform"
+                  />
+                </div>
               </div>
-              <div className="h-[3px] w-full bg-white/[0.08] overflow-hidden">
-                <motion.div style={{ width: progressWidth }} className="h-full bg-[#ff5722]" />
-              </div>
-            </div>
+            ) : (
+              <span className="mono text-[10px] text-zinc-400 uppercase tracking-wider">
+                Swipe categories →
+              </span>
+            )}
           </div>
 
-          <div
-            className="atelier-card rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative overflow-hidden"
-            style={{ perspective: '1200px' }}
-          >
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={currentDomain.bgImage}
-                src={currentDomain.bgImage}
-                alt=""
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 1.08 }}
-                animate={{ opacity: 0.6, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.7 }}
-                className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-              />
-            </AnimatePresence>
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(115deg, rgba(13,13,16,0.92) 0%, rgba(13,13,16,0.78) 55%, rgba(13,13,16,0.58) 100%)',
-              }}
-            />
-            <div
-              className="absolute top-0 left-0 right-0 h-[3px] z-20"
-              style={{ background: `linear-gradient(90deg, ${currentDomain.accent}, transparent)` }}
-            />
+          {isDesktop ? (
+            <>
+              <div className="atelier-card rounded-3xl p-7 relative overflow-hidden">
+                {SKILL_DOMAINS.map((dom, idx) => (
+                  <img
+                    key={dom.id}
+                    src={dom.bgImage}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                    className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-all duration-500 ${
+                      idx === domainIdx ? 'opacity-55 scale-100' : 'opacity-0 scale-105'
+                    }`}
+                  />
+                ))}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(115deg, rgba(13,13,16,0.92) 0%, rgba(13,13,16,0.8) 55%, rgba(13,13,16,0.6) 100%)',
+                  }}
+                />
+                <div
+                  className="absolute top-0 left-0 right-0 h-[3px] z-20"
+                  style={{ background: `linear-gradient(90deg, ${currentDomain.accent}, transparent)` }}
+                />
 
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.div
-                key={currentDomain.id}
-                custom={direction}
-                initial={{ opacity: 0, y: direction * 26, rotateX: direction * 6 }}
-                animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                exit={{ opacity: 0, y: direction * -26, rotateX: direction * -6 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-6 lg:gap-10 items-center"
-              >
-                {/* LEFT: Category Info & Verified Resume Outcomes */}
-                <div className="space-y-4">
-                  <div>
-                    <span
-                      className="mono text-[10px] tracking-[0.2em] uppercase font-bold"
-                      style={{ color: currentDomain.accent }}
+                <div className="relative z-10">
+                  <AnimatePresence mode="sync" initial={false}>
+                    <motion.div
+                      key={currentDomain.id}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, position: 'absolute', inset: 0 }}
+                      transition={{ duration: 0.28, ease: 'easeOut' }}
                     >
-                      Category {currentDomain.num} / 0{SKILL_DOMAINS.length} {'//'} Scroll ↓
-                    </span>
-                    <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white mt-1">
-                      {currentDomain.label}
-                    </h3>
-                    <p className="text-zinc-300 text-xs sm:text-sm mt-1.5 leading-relaxed">
-                      {currentDomain.description}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                    {currentDomain.verifiedMetrics.map((m) => (
-                      <div
-                        key={m.label}
-                        className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08]"
-                      >
-                        <p className="font-display text-base font-extrabold text-white">{m.value}</p>
-                        <p className="mono text-[9px] text-zinc-400 uppercase mt-0.5">{m.label}</p>
-                      </div>
-                    ))}
-                  </div>
+                      <SkillDomainContent domain={currentDomain} />
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
+              </div>
 
-                {/* RIGHT: Exact Resume Skill Pills */}
-                <div className="space-y-4">
-                  {currentDomain.groups.map((grp) => (
+              <div className="grid grid-cols-4 gap-2.5">
+                {SKILL_DOMAINS.map((dom, idx) => {
+                  const active = idx === domainIdx;
+                  return (
                     <div
-                      key={grp.heading}
-                      className="p-4 rounded-2xl bg-[#0b0b0e] border border-white/[0.08] space-y-3"
+                      key={dom.id}
+                      className={`p-3 rounded-xl border transition-colors ${
+                        active
+                          ? 'bg-white/[0.08] border-[#ff5722]/60'
+                          : 'bg-white/[0.02] border-white/[0.07] opacity-55'
+                      }`}
                     >
-                      <p
-                        className="mono text-[10px] uppercase tracking-[0.18em] font-bold"
-                        style={{ color: currentDomain.accent }}
-                      >
-                        {grp.heading}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {grp.items.map((item, idx) => (
-                          <motion.span
-                            key={item}
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: idx * 0.03, duration: 0.25 }}
-                            whileHover={{ scale: 1.04, borderColor: currentDomain.accent }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] mono text-xs text-zinc-100 transition-colors"
-                          >
-                            <FaCheckCircle style={{ color: currentDomain.accent }} size={10} />
-                            <span>{item}</span>
-                          </motion.span>
-                        ))}
-                      </div>
+                      <span className="mono text-[10px] font-bold block" style={{ color: dom.accent }}>
+                        {dom.num}
+                      </span>
+                      <p className="text-xs font-bold text-white truncate mt-0.5">{dom.label}</p>
                     </div>
-                  ))}
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {SKILL_DOMAINS.map((dom, idx) => {
-              const active = idx === domainIdx;
-              return (
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 -mx-5 px-5">
+              {SKILL_DOMAINS.map((dom) => (
                 <div
                   key={dom.id}
-                  className={`p-3 rounded-xl border transition-all ${
-                    active
-                      ? 'bg-white/[0.08] border-[#ff5722]/60'
-                      : 'bg-white/[0.02] border-white/[0.07] opacity-55'
-                  }`}
+                  className="snap-center flex-shrink-0 w-[90vw] sm:w-[80vw] atelier-card rounded-2xl p-5 relative overflow-hidden"
                 >
-                  <span className="mono text-[10px] font-bold block" style={{ color: dom.accent }}>
-                    {dom.num}
-                  </span>
-                  <p className="text-xs font-bold text-white truncate mt-0.5">{dom.label}</p>
+                  <img
+                    src={dom.bgImage}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none"
+                  />
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        'linear-gradient(125deg, rgba(13,13,16,0.94) 0%, rgba(13,13,16,0.82) 100%)',
+                    }}
+                  />
+                  <div className="relative z-10">
+                    <SkillDomainContent domain={dom} />
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>
