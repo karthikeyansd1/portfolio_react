@@ -18,6 +18,7 @@ const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState(null);
+  const [errorDetail, setErrorDetail] = useState('');
   const [copiedItem, setCopiedItem] = useState(null);
 
   const handleChange = (e) => setFormData((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -28,18 +29,43 @@ const Contact = () => {
     setTimeout(() => setCopiedItem(null), 2200);
   };
 
+  const buildMailtoHref = () => {
+    const subject = encodeURIComponent(formData.subject || 'Portfolio Inquiry');
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+    );
+    return `mailto:karthikeyancs10@gmail.com?subject=${subject}&body=${body}`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setErrorDetail('');
     try {
-      await emailjs.send('service_p5karthik', 'template_c0km3i8', formData, 'I6pjqY--4GRoQhoqP');
+      const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || 'service_p5karthik';
+      const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_ID || 'template_c0km3i8';
+      const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY || 'I6pjqY--4GRoQhoqP';
+
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          ...formData,
+          from_name: formData.name,
+          from_email: formData.email,
+          reply_to: formData.email,
+        },
+        publicKey
+      );
       setStatus('success');
       setFormData({ name: '', email: '', subject: '', message: '' });
-    } catch {
+      setTimeout(() => setStatus(null), 6000);
+    } catch (err) {
+      const msg = err?.text || err?.message || '';
+      setErrorDetail(msg);
       setStatus('error');
     } finally {
       setIsSubmitting(false);
-      setTimeout(() => setStatus(null), 6000);
     }
   };
 
@@ -313,9 +339,23 @@ const Contact = () => {
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2"
+                    className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <span>Transmission error. Please email directly at karthikeyancs10@gmail.com</span>
+                    <div>
+                      <p className="font-semibold">
+                        Unable to send via form service. You can still send directly via email app:
+                      </p>
+                      {errorDetail && (
+                        <p className="mono text-[10px] text-rose-300/80 mt-0.5">{errorDetail}</p>
+                      )}
+                    </div>
+                    <a
+                      href={buildMailtoHref()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff5722] hover:bg-[#ff6d3d] text-white mono text-[10px] font-bold uppercase whitespace-nowrap self-start sm:self-center"
+                    >
+                      <FaEnvelope size={10} />
+                      <span>Open Email App</span>
+                    </a>
                   </motion.div>
                 )}
               </AnimatePresence>
